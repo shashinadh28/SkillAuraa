@@ -194,7 +194,7 @@ export default function CourseDetailsPage({ params }: { params: { courseId: stri
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl font-bold">
-                    {course.price === 0 ? 'Free' : `$${course.price}`}
+                    {course.price === 0 ? 'Free' : `${course.price}`}
                   </span>
                 </div>
 

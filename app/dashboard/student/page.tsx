@@ -84,7 +84,7 @@ export default function StudentDashboard() {
           </p>
         </div>
         <Button asChild>
-          <Link href="/courses">
+          <Link href="/dashboard/student/courses/browse-courses">
             <BookOpen className="mr-2 h-4 w-4" /> Browse Courses
           </Link>
         </Button>
