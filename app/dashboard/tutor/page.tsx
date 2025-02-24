@@ -100,7 +100,7 @@ export default function TutorDashboard() {
         />
         <StatsCard
           title="Total Revenue"
-          value={`$${stats.totalRevenue.toFixed(2)}`}
+          value={`₹${stats.totalRevenue.toFixed(2)}`}
           description="Lifetime earnings"
           icon={<DollarSign className="h-4 w-4 text-primary" />}
         />
