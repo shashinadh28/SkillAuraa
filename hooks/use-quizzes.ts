@@ -21,10 +21,10 @@ export function useQuizzes() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const getQuiz = async (quizId: string) => {
+  const getQuiz = async (courseId: string, moduleId: string, quizId: string) => {
     try {
       setLoading(true);
-      const quizDoc = await getDoc(doc(db, 'quizzes', quizId));
+      const quizDoc = await getDoc(doc(db, 'courses', courseId, 'modules', moduleId, 'contents', quizId));
       if (!quizDoc.exists()) {
         throw new Error('Quiz not found');
       }
@@ -32,10 +32,9 @@ export function useQuizzes() {
       const quiz = { id: quizDoc.id, ...quizDoc.data() } as Quiz;
       
       // Get questions
-      const questionsRef = collection(db, 'quizQuestions');
+      const questionsRef = collection(db, 'courses', courseId, 'modules', moduleId, 'contents', quizId, 'questions');
       const questionsQuery = query(
         questionsRef,
-        where('quizId', '==', quizId),
         orderBy('order', 'asc')
       );
       
@@ -55,6 +54,7 @@ export function useQuizzes() {
   };
 
   const createQuiz = async (
+    courseId: string,
     moduleId: string,
     quizData: Omit<Quiz, 'id' | 'questions' | 'createdAt' | 'updatedAt'>,
     questions: Omit<QuizQuestion, 'id' | 'quizId'>[]
@@ -64,17 +64,17 @@ export function useQuizzes() {
       const batch = writeBatch(db);
 
       // Create quiz
-      const quizRef = doc(collection(db, 'quizzes'));
+      const quizRef = doc(collection(db, 'courses', courseId, 'modules', moduleId, 'contents'));
       batch.set(quizRef, {
         ...quizData,
-        moduleId,
+        type: 'quiz',
         createdAt: new Date(),
         updatedAt: new Date(),
       });
 
       // Create questions
       questions.forEach((question, index) => {
-        const questionRef = doc(collection(db, 'quizQuestions'));
+        const questionRef = doc(collection(db, 'courses', courseId, 'modules', moduleId, 'contents', quizRef.id, 'questions'));
         batch.set(questionRef, {
           ...question,
           quizId: quizRef.id,
@@ -93,6 +93,8 @@ export function useQuizzes() {
   };
 
   const updateQuiz = async (
+    courseId: string,
+    moduleId: string,
     quizId: string,
     quizData: Partial<Quiz>,
     questions?: Partial<QuizQuestion>[]
@@ -102,7 +104,7 @@ export function useQuizzes() {
       const batch = writeBatch(db);
 
       // Update quiz
-      batch.update(doc(db, 'quizzes', quizId), {
+      batch.update(doc(db, 'courses', courseId, 'modules', moduleId, 'contents', quizId), {
         ...quizData,
         updatedAt: new Date(),
       });
@@ -111,7 +113,7 @@ export function useQuizzes() {
       if (questions) {
         for (const question of questions) {
           if (question.id) {
-            batch.update(doc(db, 'quizQuestions', question.id), {
+            batch.update(doc(db, 'courses', courseId, 'modules', moduleId, 'contents', quizId, 'questions', question.id), {
               ...question,
               updatedAt: new Date(),
             });
@@ -128,22 +130,21 @@ export function useQuizzes() {
     }
   };
 
-  const deleteQuiz = async (quizId: string) => {
+  const deleteQuiz = async (courseId: string, moduleId: string, quizId: string) => {
     try {
       setLoading(true);
       const batch = writeBatch(db);
 
       // Delete questions
-      const questionsRef = collection(db, 'quizQuestions');
-      const questionsQuery = query(questionsRef, where('quizId', '==', quizId));
-      const questionsSnapshot = await getDocs(questionsQuery);
+      const questionsRef = collection(db, 'courses', courseId, 'modules', moduleId, 'contents', quizId, 'questions');
+      const questionsSnapshot = await getDocs(questionsRef);
       
       questionsSnapshot.docs.forEach(doc => {
         batch.delete(doc.ref);
       });
 
       // Delete quiz
-      batch.delete(doc(db, 'quizzes', quizId));
+      batch.delete(doc(db, 'courses', courseId, 'modules', moduleId, 'contents', quizId));
 
       await batch.commit();
     } catch (err) {
@@ -156,6 +157,8 @@ export function useQuizzes() {
 
   const submitQuizAttempt = async (
     userId: string,
+    courseId: string,
+    moduleId: string,
     quizId: string,
     answers: { questionId: string; selectedAnswers: number[]; }[]
   ) => {
@@ -163,7 +166,7 @@ export function useQuizzes() {
       setLoading(true);
       
       // Get quiz and questions
-      const quiz = await getQuiz(quizId);
+      const quiz = await getQuiz(courseId, moduleId, quizId);
       
       // Calculate score
       let score = 0;
@@ -216,7 +219,6 @@ export function useQuizzes() {
         attemptsRef,
         where('userId', '==', userId),
         where('quizId', '==', quizId),
-        orderBy('completedAt', 'desc')
       );
       
       const querySnapshot = await getDocs(q);

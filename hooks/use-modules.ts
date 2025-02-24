@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from 'react';
-import { 
-  collection, 
-  query, 
-  where, 
-  getDocs, 
-  addDoc, 
+import {
+  collection,
+  query,
+  where,
+  getDocs,
+  addDoc,
   updateDoc,
   doc,
   deleteDoc,
@@ -88,14 +88,14 @@ export function useModules() {
   const deleteModule = async (courseId: string, moduleId: string) => {
     try {
       setLoading(true);
-      
+
       // Delete all contents first
       const contentsRef = collection(db, 'courses', courseId, 'modules', moduleId, 'contents');
       const contentsQuery = query(contentsRef, where('moduleId', '==', moduleId));
       const contentsSnapshot = await getDocs(contentsQuery);
-      
+
       const batch = writeBatch(db);
-      
+
       for (const doc of contentsSnapshot.docs) {
         const content = doc.data() as ModuleContent;
         if (content.type === 'video') {
@@ -104,10 +104,10 @@ export function useModules() {
         }
         batch.delete(doc.ref);
       }
-      
+
       // Delete the module
       batch.delete(doc(db, 'courses', courseId, 'modules', moduleId));
-      
+
       await batch.commit();
     } catch (err) {
       setError('Failed to delete module');
@@ -133,9 +133,16 @@ export function useModules() {
         contentData.content = await getDownloadURL(videoRef);
       }
 
-      const contentRef = await addDoc(collection(db, 'courses', courseId, 'modules', moduleId, 'contents'), {
+
+      const contentsRef = collection(db, 'courses', courseId, 'modules', moduleId, 'contents');
+      const contentsQuery = query(contentsRef, orderBy('order'));
+      const contentsSnapshot = await getDocs(contentsQuery);
+      const order = contentsSnapshot.docs.length;
+
+      const contentRef = await addDoc(contentsRef, {
         ...contentData,
         moduleId,
+        order,
         createdAt: new Date(),
         updatedAt: new Date(),
       });
@@ -181,12 +188,12 @@ export function useModules() {
   const deleteContent = async (courseId: string, moduleId: string, contentId: string, type: string, contentUrl?: string) => {
     try {
       setLoading(true);
-      
+
       if (type === 'video' && contentUrl) {
         const videoRef = ref(storage, contentUrl);
         await deleteObject(videoRef);
       }
-      
+
       await deleteDoc(doc(db, 'courses', courseId, 'modules', moduleId, 'contents', contentId));
     } catch (err) {
       setError('Failed to delete content');
@@ -200,12 +207,12 @@ export function useModules() {
     try {
       setLoading(true);
       const batch = writeBatch(db);
-      
+
       contentIds.forEach((id, index) => {
         const contentRef = doc(db, 'courses', courseId, 'modules', moduleId, 'contents', id);
         batch.update(contentRef, { order: index });
       });
-      
+
       await batch.commit();
     } catch (err) {
       setError('Failed to reorder contents');

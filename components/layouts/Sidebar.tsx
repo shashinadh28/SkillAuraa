@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
@@ -27,6 +27,7 @@ export function Sidebar({ children }: SidebarProps) {
   const pathname = usePathname();
   const { user, signOut } = useAuth();
   const [isOpen, setIsOpen] = useState(true);
+  const router = useRouter();
 
   const studentLinks = [
     {
@@ -35,13 +36,8 @@ export function Sidebar({ children }: SidebarProps) {
       icon: Layout,
     },
     {
-      title: 'My Courses',
-      href: '/dashboard/student/courses',
-      icon: BookOpen,
-    },
-    {
       title: 'Browse Courses',
-      href: '/courses',
+      href: '/dashboard/student/courses/browse-courses',
       icon: GraduationCap,
     },
     {
@@ -133,7 +129,10 @@ export function Sidebar({ children }: SidebarProps) {
             <Button
               variant="ghost"
               className="w-full justify-start mt-2"
-              onClick={() => signOut()}
+              onClick={() => { 
+                signOut() 
+                router.push('/login')
+              }}
             >
               <LogOut className="h-5 w-5 mr-2" />
               Sign out

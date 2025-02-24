@@ -53,7 +53,6 @@ export function useCourses() {
       const q = query(
         enrollmentsRef,
         where('userId', '==', userId),
-        orderBy('enrolledAt', 'desc')
       );
 
       const querySnapshot = await getDocs(q);
@@ -226,7 +225,6 @@ export function useCourses() {
     try {
       setLoading(true);
       const coursesRef = collection(db, 'courses');
-      alert(tutorId)
       const q = query(
         coursesRef,
         where('tutorId', '==', tutorId),
