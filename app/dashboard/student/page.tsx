@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { useCourses } from '@/hooks/use-courses';
-import { Course } from '@/types/course';
+import { Course, CourseProgress } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -38,6 +38,7 @@ export default function StudentDashboard() {
   const { getEnrolledCourses, getCourseProgress } = useCourses();
   
   const [courses, setCourses] = useState<Course[]>([]);
+  const [coursesProgress, setCoursesProgress] = useState<Record<string, CourseProgress>>({});
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
@@ -53,7 +54,18 @@ export default function StudentDashboard() {
     try {
       setLoading(true);
       const enrolledCourses = await getEnrolledCourses(user!.id);
+      
+      // Fetch progress for each course
+      const progressPromises = enrolledCourses.map(async (course) => {
+        const progress = await getCourseProgress(user!.id, course.id);
+        return [course.id, progress];
+      });
+      
+      const progressResults = await Promise.all(progressPromises);
+      const progressMap = Object.fromEntries(progressResults);
+      
       setCourses(enrolledCourses);
+      setCoursesProgress(progressMap);
     } catch (error) {
       console.error('Error loading courses:', error);
     } finally {
@@ -155,12 +167,17 @@ export default function StudentDashboard() {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span>Progress</span>
-                      <span className="text-primary">75%</span>
+                      <span className="text-primary">
+                        {Math.round(coursesProgress[course.id]?.overallProgress || 0)}%
+                      </span>
                     </div>
-                    <Progress value={75} className="h-2" />
+                    <Progress 
+                      value={coursesProgress[course.id]?.overallProgress || 0} 
+                      className="h-2" 
+                    />
                   </div>
 
-                  {course.certificateUrl && (
+                  {coursesProgress[course.id]?.certificateUrl && (
                     <div className="flex items-center text-primary">
                       <Medal className="mr-2 h-4 w-4" />
                       Certificate Earned

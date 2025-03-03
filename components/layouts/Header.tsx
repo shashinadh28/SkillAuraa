@@ -101,6 +101,15 @@ const Header = () => {
                         >
                             Sign In
                         </motion.button>
+
+                        <motion.button
+                            className='bg-white text-primary px-6 py-2 rounded-lg'
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => { router.push('/login') }}
+                        >
+                            Log in
+                        </motion.button>
                     </div>
 
                     {/* Mobile Menu Button */}
@@ -142,8 +151,17 @@ const Header = () => {
                                 </div>
                             ))}
                             <div className="pt-4">
-                                <button className="w-full bg-primary text-white px-6 py-2 rounded-lg">
+                                <button className="w-full bg-primary text-white px-6 py-2 rounded-lg"
+                                    onClick={() => { router.push('/register') }}
+                                >
                                     Sign In
+                                </button>
+                            </div>
+                            <div className="pt-4">
+                                <button className="w-full bg-white text-primary px-6 py-2 rounded-lg border-2 border-primary"
+                                    onClick={() => { router.push('/login') }}
+                                >
+                                    Log in
                                 </button>
                             </div>
                         </div>

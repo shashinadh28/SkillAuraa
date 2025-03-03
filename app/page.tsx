@@ -102,7 +102,7 @@ const CourseCard = ({ title, description, duration, image, price, rating }: Cour
   >
     <div className="aspect-video relative bg-gray-100">
       <img
-        src={`/api/placeholder/400/250`}
+        src={image}
         alt={title}
         className="w-full h-full object-cover"
       />
@@ -312,19 +312,19 @@ export default function Home() {
               description="Master full-stack web development from scratch"
               duration="12 weeks"
               price={199}
-              rating={5} image={''} />
+              rating={5} image={'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1471&q=80'} />
             <CourseCard
               title="Data Science Fundamentals"
               description="Learn Python, Statistics, and Machine Learning"
               duration="10 weeks"
               price={249}
-              rating={4} image={''} />
+              rating={4} image={'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1471&q=80'} />
             <CourseCard
               title="UX/UI Design Essentials"
               description="Create beautiful and functional user interfaces"
               duration="8 weeks"
               price={179}
-              rating={5} image={''} />
+              rating={5} image={'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1471&q=80'} />
           </div>
         </div>
       </section>

@@ -43,7 +43,7 @@ export function LoginForm() {
       setIsLoading(true);
       await signIn(data.email, data.password);
       toast.success('Login successful!');
-      
+
       // Redirect based on user role
       if (user?.role === 'student') {
         router.push('/dashboard/student');

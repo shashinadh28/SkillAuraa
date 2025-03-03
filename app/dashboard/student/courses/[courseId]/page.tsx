@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useCourses } from '@/hooks/use-courses';
 import { useModules } from '@/hooks/use-modules';
 import { useQuizzes } from '@/hooks/use-quizzes';
-import { Course, Module, ModuleContent } from '@/types/course';
+import { Course, CourseProgress, Module, ModuleContent } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -27,14 +27,17 @@ import {
   PlayCircle,
   FileText,
   FileQuestion,
-  Download
+  Download,
+  ChevronRight,
+  LockIcon,
+  Medal
 } from 'lucide-react';
 import Image from 'next/image';
 
 export default function CoursePage({ params }: { params: { courseId: string } }) {
   const router = useRouter();
   const { user } = useAuth();
-  const { getCourse, enrollInCourse, getEnrolledCourses } = useCourses();
+  const { getCourse, enrollInCourse, getCourseProgress, updateCourseProgress, generateCertificate, getEnrolledCourses } = useCourses();
   const { getModules } = useModules();
 
   const [course, setCourse] = useState<Course | null>(null);
@@ -42,6 +45,7 @@ export default function CoursePage({ params }: { params: { courseId: string } })
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [currentModule, setCurrentModule] = useState<Module | null>(null);
   const [currentContent, setCurrentContent] = useState<ModuleContent | null>(null);
+  const [progress, setProgress] = useState<CourseProgress | null>(null);
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
 
@@ -59,25 +63,95 @@ export default function CoursePage({ params }: { params: { courseId: string } })
 
       setCourse(courseData);
       setModules(moduleData);
+
       if (user) {
-        // Check if user is enrolled in this course
+        // First check if user is enrolled in this course
         const enrolledCourses = await getEnrolledCourses(user.id);
         const enrolled = enrolledCourses.some(course => course.id === params.courseId);
         setIsEnrolled(enrolled);
 
-        if (enrolled && moduleData.length > 0) {
-          setCurrentModule(moduleData[0]);
-          if (moduleData[0].contents?.length > 0) {
-            setCurrentContent(moduleData[0].contents[0]);
+        if (enrolled) {
+          // Only fetch progress data if user is enrolled
+          const progressData = await getCourseProgress(user.id, params.courseId);
+          setProgress(progressData);
+
+          // Set initial content if not already set
+          if (!currentModule && moduleData.length > 0) {
+            const firstModule = moduleData[0];
+            setCurrentModule(firstModule);
+            if (firstModule.contents?.length > 0) {
+              setCurrentContent(firstModule.contents[0]);
+            }
           }
         }
       }
     } catch (error) {
       toast.error('Failed to load course data');
-      router.push('/courses');
+      router.push('/dashboard/student/courses');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleMarkComplete = async () => {
+    if (!user || !currentContent || !currentModule || !progress) return;
+
+    try {
+      const updatedCompletedContents = [...progress.completedContents, currentContent.id];
+      const isModuleComplete = currentModule.contents?.every(
+        content => updatedCompletedContents.includes(content.id)
+      );
+
+      let updatedCompletedModules = [...progress.completedModules];
+      if (isModuleComplete && !updatedCompletedModules.includes(currentModule.id)) {
+        updatedCompletedModules.push(currentModule.id);
+      }
+
+      // Calculate overall progress
+      const totalContents = modules.reduce(
+        (sum, module) => sum + (module.contents?.length || 0),
+        0
+      );
+      const overallProgress = (updatedCompletedContents.length / totalContents) * 100;
+
+      await updateCourseProgress(user.id, params.courseId, {
+        completedContents: updatedCompletedContents,
+        completedModules: updatedCompletedModules,
+        overallProgress,
+      });
+
+      // Refresh progress data
+      const newProgress = await getCourseProgress(user.id, params.courseId);
+      setProgress(newProgress);
+
+      toast.success('Progress saved!');
+
+      // If module is complete, show success message
+      if (isModuleComplete) {
+        toast.success('Module completed! 🎉');
+      }
+
+      // If course is complete, generate certificate
+      if (overallProgress === 100 && !progress.certificateIssued) {
+        const certificateUrl = await generateCertificate(user.id, params.courseId);
+        toast.success('Congratulations! You\'ve completed the course! 🎓');
+      }
+    } catch (error) {
+      toast.error('Failed to save progress');
+    }
+  };
+
+  const isContentComplete = (contentId: string) => {
+    return progress?.completedContents.includes(contentId) || false;
+  };
+
+  const isModuleComplete = (moduleId: string) => {
+    return progress?.completedModules.includes(moduleId) || false;
+  };
+
+  const isModuleUnlocked = (moduleIndex: number) => {
+    if (moduleIndex === 0) return true;
+    return isModuleComplete(modules[moduleIndex - 1].id);
   };
 
   const handleEnroll = async () => {
@@ -111,42 +185,83 @@ export default function CoursePage({ params }: { params: { courseId: string } })
         {isEnrolled ? (
           // Learning Interface
           <div className="grid gap-8 lg:grid-cols-4">
-            {/* Course Content Navigation */}
+            {/* Course Navigation */}
             <div className="lg:col-span-1">
               <Card>
                 <CardHeader>
                   <CardTitle>Course Content</CardTitle>
-                  <CardDescription>{course.title}</CardDescription>
+                  <CardDescription>
+                    {progress && (
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-sm">
+                          <span>Progress</span>
+                          <span>{Math.round(progress.overallProgress)}%</span>
+                        </div>
+                        <Progress value={progress.overallProgress} className="h-2" />
+                      </div>
+                    )}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="p-0">
                   <nav className="divide-y">
-                    {modules.map((module) => (
+                    {modules.map((module, moduleIndex) => (
                       <div key={module.id} className="p-4">
-                        <h3 className="font-medium mb-2">{module.title}</h3>
-                        <ul className="space-y-2">
+                        <div className="flex items-center justify-between mb-2">
+                          <h3 className="font-medium flex items-center">
+                            {isModuleComplete(module.id) ? (
+                              <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                            ) : isModuleUnlocked(moduleIndex) ? (
+                              <ChevronRight className="h-4 w-4 mr-2" />
+                            ) : (
+                              <LockIcon className="h-4 w-4 text-gray-400 mr-2" />
+                            )}
+                            {module.title}
+                          </h3>
+                        </div>
+                        <div className="space-y-2">
                           {module.contents?.map((content) => (
-                            <li key={content.id}>
-                              <Button
-                                variant="ghost"
-                                className="w-full justify-start"
-                                onClick={() => {
+                            <Button
+                              key={content.id}
+                              variant="ghost"
+                              className="w-full justify-start"
+                              onClick={() => {
+                                if (isModuleUnlocked(moduleIndex)) {
                                   setCurrentModule(module);
                                   setCurrentContent(content);
-                                }}
-                              >
-                                {content.type === 'video' && <PlayCircle className="h-4 w-4 mr-2" />}
-                                {content.type === 'text' && <FileText className="h-4 w-4 mr-2" />}
-                                {content.type === 'quiz' && <FileQuestion className="h-4 w-4 mr-2" />}
-                                <span className="truncate">{content.title}</span>
-                              </Button>
-                            </li>
+                                } else {
+                                  toast.error('Complete previous module first');
+                                }
+                              }}
+                              disabled={!isModuleUnlocked(moduleIndex)}
+                            >
+                              {content.type === 'video' && <PlayCircle className="h-4 w-4 mr-2" />}
+                              {content.type === 'text' && <FileText className="h-4 w-4 mr-2" />}
+                              {content.type === 'quiz' && <FileQuestion className="h-4 w-4 mr-2" />}
+                              <span className="truncate">{content.title}</span>
+                              {isContentComplete(content.id) && (
+                                <CheckCircle className="h-4 w-4 text-green-500 ml-2" />
+                              )}
+                            </Button>
                           ))}
-                        </ul>
+                        </div>
                       </div>
                     ))}
                   </nav>
                 </CardContent>
               </Card>
+
+              {progress?.certificateIssued && (
+                <Card className="mt-4">
+                  <CardContent className="pt-6">
+                    <Button className="w-full" asChild>
+                      <a href={progress.certificateUrl} download>
+                        <Medal className="mr-2 h-4 w-4" />
+                        Download Certificate
+                      </a>
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
             </div>
 
             {/* Content Viewer */}
@@ -177,8 +292,20 @@ export default function CoursePage({ params }: { params: { courseId: string } })
 
                   {currentContent?.type === 'quiz' && (
                     <div className="text-center py-8">
-                      <h3 className="text-xl font-semibold mb-2">Quiz Content</h3>
-                      <p className="text-muted-foreground">Quiz component implementation here</p>
+                      <h3 className="text-xl font-semibold mb-4">Ready to take the quiz?</h3>
+                      <Button
+                        onClick={() => router.push(`${params.courseId}/quiz/${currentModule?.id}/${currentContent.id}`)}
+                      >
+                        Start Quiz
+                      </Button>
+                    </div>
+                  )}
+
+                  {currentContent && !isContentComplete(currentContent.id) && (
+                    <div className="mt-6 flex justify-end">
+                      <Button onClick={handleMarkComplete}>
+                        Mark as Complete
+                      </Button>
                     </div>
                   )}
                 </CardContent>
