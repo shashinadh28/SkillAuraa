@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 import { 
   Facebook, 
   Twitter, 
@@ -19,7 +20,9 @@ const Footer = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
             {/* Company Info */}
             <div className="space-y-6">
-              <h3 className="text-2xl font-bold">Moonglade Technologies</h3>
+              <h3 className="text-2xl font-bold">
+                <Image src="/images/moonglade-logo-main.png" alt="Logo" width={200} height={140} />
+              </h3>
               <p className="text-gray-400">
                 Empowering learners worldwide with quality education and practical skills.
               </p>
