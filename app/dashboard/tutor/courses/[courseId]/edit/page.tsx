@@ -77,12 +77,14 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
     title: string;
     type: 'text' | 'video' | 'quiz';
     content: string;
+    description?: string;
     videoFile: File | null;
   }>({
     moduleId: '',
     title: '',
     type: 'text',
     content: '',
+    description: '',
     videoFile: null,
   });
   const [loading, setLoading] = useState(false);
@@ -349,22 +351,33 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
                             </div>
                           )}
                           {newContent.type === 'video' && (
-                            <div>
-                              <label className="block text-sm font-medium mb-1">Video File</label>
-                              <Input
-                                type="file"
-                                accept="video/*"
-                                onChange={(e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) {
-                                    setNewContent({
-                                      ...newContent,
-                                      videoFile: file,
-                                      content: file.name
-                                    });
-                                  }
-                                }}
-                              />
+                            <div className="space-y-4">
+                              <div>
+                                <label className="block text-sm font-medium mb-1">Video File</label>
+                                <Input
+                                  type="file"
+                                  accept="video/*"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                      setNewContent({
+                                        ...newContent,
+                                        videoFile: file,
+                                        content: file.name
+                                      });
+                                    }
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-sm font-medium mb-1">Description (Optional)</label>
+                                <Textarea
+                                  value={newContent.description || ''}
+                                  onChange={(e) => setNewContent({ ...newContent, description: e.target.value })}
+                                  placeholder="Add text content to display below the video"
+                                  className="h-24"
+                                />
+                              </div>
                             </div>
                           )}
                           {newContent.type === 'quiz' && (
@@ -518,21 +531,33 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
             )}
 
             {selectedContent?.type === 'video' && (
-              <div>
-                <label className="block text-sm font-medium mb-1">Video File</label>
-                <Input
-                  type="file"
-                  accept="video/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      setSelectedContent(selectedContent ? {
-                        ...selectedContent,
-                        content: file.name
-                      } : null);
-                    }
-                  }}
-                />
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Video File</label>
+                  <Input
+                    type="file"
+                    accept="video/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setSelectedContent(selectedContent ? {
+                          ...selectedContent,
+                          content: file.name
+                        } : null);
+                      }
+                    }}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Description (Optional)</label>
+                  <Textarea
+                    value={selectedContent?.description || ''}
+                    onChange={(e) => setSelectedContent(selectedContent ?
+                      { ...selectedContent, description: e.target.value } : null)}
+                    placeholder="Add text content to display below the video"
+                    className="h-24"
+                  />
+                </div>
               </div>
             )}
 
