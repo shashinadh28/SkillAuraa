@@ -38,6 +38,7 @@ export interface ModuleContent {
   title: string;
   type: ContentType;
   content: string;
+  description?: string;
   duration?: number;
   order: number;
   createdAt: Date;
