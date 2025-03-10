@@ -1,4 +1,5 @@
 import { AuthProvider } from '@/components/providers/auth-provider';
+import { WhatsAppButton } from '@/components/whatsapp-button';
 import './globals.css';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
@@ -22,6 +23,7 @@ export default function RootLayout({
         <AuthProvider>
           {children}
           <Toaster />
+          <WhatsAppButton phoneNumber="1234567890" />
         </AuthProvider>
       </body>
     </html>
