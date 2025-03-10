@@ -8,6 +8,7 @@ import {
     Search,
     Bell,
 } from 'lucide-react';
+import Image from 'next/image';
 
 const Header = () => {
     const [isScrolled, setIsScrolled] = useState(false);
@@ -51,7 +52,7 @@ const Header = () => {
                         transition={{ duration: 0.5 }}
                     >
                         <span className={isScrolled ? 'text-primary' : 'text-white'}>
-                            Moonglade Technologies
+                            <Image src="/images/moonglade-logo-main.png" alt="Logo" width={200} height={140} />
                         </span>
                     </motion.div>
 
