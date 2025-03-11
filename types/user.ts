@@ -1,11 +1,12 @@
 export type UserRole = 'student' | 'tutor' | 'admin';
 
+
 export interface User {
   id: string;
+  name: string;
   email: string;
   role: UserRole;
-  name: string;
-  profileImage?: string;
+  skills?: string[];
   createdAt: Date;
   updatedAt: Date;
 }
