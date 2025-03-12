@@ -16,7 +16,8 @@ import {
   FileText,
   Menu,
   X,
-  LogOut
+  LogOut,
+  User
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -52,6 +53,11 @@ export function Sidebar({ children }: SidebarProps) {
       title: 'Dashboard',
       href: '/dashboard/tutor',
       icon: Layout,
+    },
+    {
+      title: 'Profile',
+      href: '/dashboard/tutor/profile',
+      icon: User,
     },
     // {
     //   title: 'Students',
