@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import Link from 'next/link';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -41,18 +42,23 @@ export function LoginForm() {
   const onSubmit = async (data: LoginForm) => {
     try {
       setIsLoading(true);
+      // Sign in and get the user data directly from the auth hook
       await signIn(data.email, data.password);
+      
       toast.success('Login successful!');
 
-      // Redirect based on user role
-      if (user?.role === 'student') {
-        router.push('/dashboard/student');
+      // The user object will be updated by the auth hook after sign-in
+      // Redirect based on user role from the auth hook
+      if (user?.role === 'admin') {
+        router.push('/dashboard/admin');
       } else if (user?.role === 'tutor') {
         router.push('/dashboard/tutor');
-      } else if (user?.role === 'admin') {
-        router.push('/dashboard/admin');
+      } else {
+        router.push('/dashboard/student');
       }
+      
     } catch (error) {
+      console.error('Login error:', error);
       toast.error('Invalid email or password');
     } finally {
       setIsLoading(false);
@@ -85,6 +91,11 @@ export function LoginForm() {
                 <Input type="password" {...field} />
               </FormControl>
               <FormMessage />
+              <div className="text-right text-xs mt-1">
+                <Link href="/forgot-password" className="text-primary hover:text-primary/80">
+                  Forgot password?
+                </Link>
+              </div>
             </FormItem>
           )}
         />
