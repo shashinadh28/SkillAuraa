@@ -17,7 +17,8 @@ import {
   Menu,
   X,
   LogOut,
-  User
+  User,
+  UserCog
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -71,7 +72,39 @@ export function Sidebar({ children }: SidebarProps) {
     // },
   ];
 
-  const links = user?.role === 'tutor' ? tutorLinks : studentLinks;
+  const adminLinks = [
+    {
+      title: 'Dashboard',
+      href: '/dashboard/admin',
+      icon: Layout,
+    },
+    {
+      title: 'Tutor Management',
+      href: '/dashboard/admin/tutors',
+      icon: Users,
+    },
+    {
+      title: 'Course Management',
+      href: '/dashboard/admin/courses',
+      icon: BookOpen,
+    },
+    {
+      title: 'User Management',
+      href: '/dashboard/admin/users',
+      icon: UserCog,
+    },
+    {
+      title: 'Platform Settings',
+      href: '/dashboard/admin/settings',
+      icon: Settings,
+    },
+  ];
+  
+  // Make sure the links variable uses the adminLinks when the user role is admin
+  const links = 
+    user?.role === 'admin' ? adminLinks : 
+    user?.role === 'tutor' ? tutorLinks : 
+    studentLinks;
 
   return (
     <div className="min-h-screen">
