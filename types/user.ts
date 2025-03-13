@@ -2,6 +2,7 @@ export type UserRole = 'student' | 'tutor' | 'admin';
 
 
 export interface User {
+  status: string;
   id: string;
   name: string;
   email: string;
