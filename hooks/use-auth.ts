@@ -6,6 +6,8 @@ import {
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
   onAuthStateChanged,
+  sendPasswordResetEmail,
+  confirmPasswordReset,
   User as FirebaseUser
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
@@ -105,6 +107,7 @@ export function useAuth() {
         name,
         createdAt: new Date(),
         updatedAt: new Date(),
+        status: role === 'tutor' ? 'pending' : 'approved',
         ...(skills && skills.length > 0 ? { skills } : {}),
       };
 
@@ -178,6 +181,35 @@ export function useAuth() {
     }
   };
 
+  const resetPassword = async (email: string) => {
+    try {
+      setError(null);
+      setLoading(true);
+      await sendPasswordResetEmail(auth, email);
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to send password reset email');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const confirmPasswordReseting = async (oobCode: string, newPassword: string) => {
+    try {
+      setError(null);
+      setLoading(true);
+      // Use Firebase's confirmPasswordReset function passing the auth instance
+      await confirmPasswordReset(auth, oobCode, newPassword);
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to reset password');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // For debugging
   useEffect(() => {
     console.log("Auth state updated:", { user, loading, error, initialized });
@@ -191,5 +223,7 @@ export function useAuth() {
     signIn,
     signOut,
     updateProfile,
+    resetPassword,
+    confirmPasswordReseting,
   };
 }
