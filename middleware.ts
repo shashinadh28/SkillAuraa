@@ -12,6 +12,9 @@ export function middleware(request: NextRequest) {
     '/register',
     '/courses',
     '/api/auth',
+    '/admin-login', // Add admin login to public paths
+    '/forgot-password', // Add forgot password
+    '/reset-password', // Add reset password
   ];
 
   // Check if the path is public
@@ -25,12 +28,22 @@ export function middleware(request: NextRequest) {
   }
 
   // Role-based access control
+  if (request.nextUrl.pathname.startsWith('/dashboard/admin') && userRole?.value !== 'admin') {
+    // Non-admin users trying to access admin dashboard
+    const redirectPath = userRole?.value === 'tutor' ? '/dashboard/tutor' : '/dashboard/student';
+    return NextResponse.redirect(new URL(redirectPath, request.url));
+  }
+  
   if (request.nextUrl.pathname.startsWith('/dashboard/tutor') && userRole?.value !== 'tutor') {
-    return NextResponse.redirect(new URL('/dashboard/student', request.url));
+    // Non-tutors trying to access tutor dashboard
+    const redirectPath = userRole?.value === 'admin' ? '/dashboard/admin' : '/dashboard.student';
+    return NextResponse.redirect(new URL(redirectPath, request.url));
   }
 
   if (request.nextUrl.pathname.startsWith('/dashboard/student') && userRole?.value !== 'student') {
-    return NextResponse.redirect(new URL('/dashboard/tutor', request.url));
+    // Non-students trying to access student dashboard
+    const redirectPath = userRole?.value === 'admin' ? '/dashboard/admin' : '/dashboard/tutor';
+    return NextResponse.redirect(new URL(redirectPath, request.url));
   }
 
   return NextResponse.next();
