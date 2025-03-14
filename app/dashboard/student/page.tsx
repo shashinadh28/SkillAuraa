@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Progress } from '@/components/ui/progress';
+// import { Progress } from '@/components/ui/progress';
 import { 
   BookOpen, 
   Clock,
@@ -171,10 +171,10 @@ export default function StudentDashboard() {
                         {Math.round(coursesProgress[course.id]?.overallProgress || 0)}%
                       </span>
                     </div>
-                    <Progress 
+                    {/* <Progress 
                       value={coursesProgress[course.id]?.overallProgress || 0} 
                       className="h-2" 
-                    />
+                    /> */}
                   </div>
 
                   {coursesProgress[course.id]?.certificateUrl && (

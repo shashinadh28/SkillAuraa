@@ -12,7 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
+// import { Progress } from '@/components/ui/progress';
 import { toast } from 'sonner';
 import { CheckCircle, Timer, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
@@ -181,7 +181,7 @@ export default function QuizTaking({ params }: { params: { courseId: string; mod
                 <span>Score</span>
                 <span>{quizResult.percentage.toFixed(1)}%</span>
               </div>
-              <Progress value={quizResult.percentage} className="h-2" />
+              {/* <Progress value={quizResult.percentage} className="h-2" /> */}
             </div>
             <Button
               className="w-full"
@@ -217,7 +217,7 @@ export default function QuizTaking({ params }: { params: { courseId: string; mod
           <CardDescription>
             Question {currentQuestionIndex + 1} of {quiz.questions.length}
           </CardDescription>
-          <Progress value={progress} className="h-2" />
+          {/* <Progress value={progress} className="h-2" /> */}
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-4">

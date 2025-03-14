@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
+// import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import {
@@ -204,7 +204,7 @@ export default function CourseDetailsPage({ params }: { params: { courseId: stri
                       <span>Progress</span>
                       <span>{progress}%</span>
                     </div>
-                    <Progress value={progress} className="h-2" />
+                    {/* <Progress value={progress} className="h-2" /> */}
                     <Button
                       className="w-full"
                       onClick={() => router.push(`/dashboard/student/courses/${course.id}`)}

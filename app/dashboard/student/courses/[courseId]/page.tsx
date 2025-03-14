@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { useCourses } from '@/hooks/use-courses';
 import { useModules } from '@/hooks/use-modules';
-import { useQuizzes } from '@/hooks/use-quizzes';
 import { Course, CourseProgress, Module, ModuleContent } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,7 +14,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import {
@@ -33,6 +31,7 @@ import {
   Medal
 } from 'lucide-react';
 import Image from 'next/image';
+// import { Progress } from '@/components/ui/progress';
 
 export default function CoursePage({ params }: { params: { courseId: string } }) {
   const router = useRouter();
@@ -59,6 +58,13 @@ export default function CoursePage({ params }: { params: { courseId: string } })
     try {
       setLoading(true);
       const courseData = await getCourse(params.courseId);
+
+      if (!courseData) {
+        toast.error('Course not found');
+        router.push('/dashboard/student/courses');
+        return;
+      }
+
       const moduleData = await getModules(params.courseId);
 
       setCourse(courseData);
@@ -86,6 +92,7 @@ export default function CoursePage({ params }: { params: { courseId: string } })
         }
       }
     } catch (error) {
+      console.error('Error loading course data:', error);
       toast.error('Failed to load course data');
       router.push('/dashboard/student/courses');
     } finally {
@@ -141,18 +148,18 @@ export default function CoursePage({ params }: { params: { courseId: string } })
     }
   };
 
-  const isContentComplete = (contentId: string) => {
+  const isContentComplete = useCallback((contentId: string) => {
     return progress?.completedContents.includes(contentId) || false;
-  };
+  }, [progress?.completedContents]);
 
-  const isModuleComplete = (moduleId: string) => {
+  const isModuleComplete = useCallback((moduleId: string) => {
     return progress?.completedModules.includes(moduleId) || false;
-  };
+  }, [progress?.completedModules]);
 
-  const isModuleUnlocked = (moduleIndex: number) => {
+  const isModuleUnlocked = useCallback((moduleIndex: number) => {
     if (moduleIndex === 0) return true;
     return isModuleComplete(modules[moduleIndex - 1].id);
-  };
+  }, [isModuleComplete, modules]);
 
   const handleEnroll = async () => {
     if (!user) {
@@ -174,10 +181,23 @@ export default function CoursePage({ params }: { params: { courseId: string } })
   };
 
   if (loading || !course) {
-    return <div>Loading...</div>;
+    return (
+      <div className="container mx-auto px-4 py-12">
+        <div className="space-y-4">
+          <div className="h-8 bg-gray-200 rounded animate-pulse w-1/3"></div>
+          <div className="h-4 bg-gray-200 rounded animate-pulse w-2/3"></div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+            <div className="col-span-2">
+              <div className="h-64 bg-gray-200 rounded animate-pulse"></div>
+            </div>
+            <div>
+              <div className="h-64 bg-gray-200 rounded animate-pulse"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
-
-
 
   return (
     <div className="min-h-screen bg-gray-50 py-12">
@@ -197,7 +217,7 @@ export default function CoursePage({ params }: { params: { courseId: string } })
                           <span>Progress</span>
                           <span>{Math.round(progress.overallProgress)}%</span>
                         </div>
-                        <Progress value={progress.overallProgress} className="h-2" />
+                        {/* <Progress value={progress.overallProgress} className="h-2" /> */}
                       </div>
                     )}
                   </CardDescription>
