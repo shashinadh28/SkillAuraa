@@ -83,21 +83,21 @@ export function Sidebar({ children }: SidebarProps) {
       href: '/dashboard/admin/tutors',
       icon: Users,
     },
-    {
-      title: 'Course Management',
-      href: '/dashboard/admin/courses',
-      icon: BookOpen,
-    },
-    {
-      title: 'User Management',
-      href: '/dashboard/admin/users',
-      icon: UserCog,
-    },
-    {
-      title: 'Platform Settings',
-      href: '/dashboard/admin/settings',
-      icon: Settings,
-    },
+    // {
+    //   title: 'Course Management',
+    //   href: '/dashboard/admin/courses',
+    //   icon: BookOpen,
+    // },
+    // {
+    //   title: 'User Management',
+    //   href: '/dashboard/admin/users',
+    //   icon: UserCog,
+    // },
+    // {
+    //   title: 'Platform Settings',
+    //   href: '/dashboard/admin/settings',
+    //   icon: Settings,
+    // },
   ];
   
   // Make sure the links variable uses the adminLinks when the user role is admin

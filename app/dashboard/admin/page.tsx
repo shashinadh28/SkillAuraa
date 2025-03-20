@@ -106,12 +106,14 @@ export default function AdminDashboard() {
           description="Review and manage courses on the platform"
           icon={<BookOpen className="h-5 w-5" />}
           href="/dashboard/admin/courses"
+          disabled={true}
         />
         <QuickActionCard
           title="User Management"
           description="Manage all platform users and their permissions"
           icon={<Users className="h-5 w-5" />}
           href="/dashboard/admin/users"
+          disabled={true}
         />
       </div>
     </div>
@@ -151,26 +153,35 @@ function QuickActionCard({
   title, 
   description, 
   icon,
-  href
+  href,
+  disabled = false
 }: { 
   title: string;
   description: string;
   icon: React.ReactNode;
   href: string;
+  disabled?: boolean;
 }) {
   return (
-    <Card>
+    <Card className={disabled ? "opacity-60" : ""}>
       <CardHeader className="flex flex-row items-center gap-3">
         {icon}
         <div>
           <CardTitle className="text-lg">{title}</CardTitle>
           <CardDescription>{description}</CardDescription>
+          {disabled && <p className="text-xs text-amber-600 mt-1">Coming soon</p>}
         </div>
       </CardHeader>
       <CardContent>
-        <Button asChild className="w-full">
-          <Link href={href}>Go to {title}</Link>
-        </Button>
+        {disabled ? (
+          <Button className="w-full" disabled>
+            Go to {title}
+          </Button>
+        ) : (
+          <Button asChild className="w-full">
+            <Link href={href}>Go to {title}</Link>
+          </Button>
+        )}
       </CardContent>
     </Card>
   );
