@@ -76,10 +76,5 @@ yarn build
 ## License
 This project is licensed under the MIT License - see the LICENSE file for details.
 
-## Acknowledgments
-- [List libraries or resources used]
-- [Contributors]
-- [Inspiration]
-
 ## Contact
 Project Link: [https://github.com/yourusername/moonglade-web](https://github.com/yourusername/moonglade-web)
