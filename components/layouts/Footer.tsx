@@ -42,7 +42,7 @@ const Footer = () => {
                   <Twitter className="w-5 h-5" />
                 </motion.a>
                 <motion.a 
-                  href="#" 
+                  href="https://www.instagram.com/moongladetech/" 
                   className="text-gray-400 hover:text-white"
                   whileHover={{ scale: 1.2 }}
                 >
@@ -56,7 +56,7 @@ const Footer = () => {
                   <Linkedin className="w-5 h-5" />
                 </motion.a>
                 <motion.a 
-                  href="#" 
+                  href="https://www.youtube.com/channel/UCvbreV8zy5Zc2Ye6NaSUjsw" 
                   className="text-gray-400 hover:text-white"
                   whileHover={{ scale: 1.2 }}
                 >
