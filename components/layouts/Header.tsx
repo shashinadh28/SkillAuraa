@@ -1,18 +1,48 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+import styled from 'styled-components';
 import {
     Menu,
     X,
     ChevronDown,
-    Search,
     Bell,
 } from 'lucide-react';
 import Image from 'next/image';
 
+// Styled component for the search bar
+const StyledSearchWrapper = styled.div`
+  .container-input {
+    position: relative;
+  }
+
+  .input {
+    width: 150px;
+    padding: 10px 0px 10px 40px;
+    border-radius: 9999px;
+    border: solid 1px #333;
+    transition: all .2s ease-in-out;
+    outline: none;
+    opacity: 0.8;
+  }
+
+  .container-input svg {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    transform: translate(0, -50%);
+  }
+
+  .input:focus {
+    opacity: 1;
+    width: 250px;
+  }
+`;
+
 const Header = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
     const router = useRouter();
 
     useEffect(() => {
@@ -23,6 +53,14 @@ const Header = () => {
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
+
+    const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        // Implement your search functionality here
+        console.log("Searching for:", searchQuery);
+        // Optionally navigate to search results page
+        // router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
+    };
 
     const navigation = [
         {
@@ -40,18 +78,17 @@ const Header = () => {
     ];
 
     return (
-        <header className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-md' : 'bg-transparent'
-            }`}>
+        <header className="fixed w-full z-50 bg-white shadow-md">
             <div className="container mx-auto px-4">
                 <div className="flex items-center justify-between h-20">
                     {/* Logo */}
                     <motion.div
-                        className="text-2xl font-bold"
+                        className="text-2xl font-bold" 
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.5 }}
                     >
-                        <span className={isScrolled ? 'text-primary' : 'text-white'}>
+                        <span className="text-primary">
                             <Image src="/images/moonglade-logo-main.png" alt="Logo" width={200} height={140} />
                         </span>
                     </motion.div>
@@ -61,8 +98,7 @@ const Header = () => {
                         {navigation.map((item) => (
                             <div key={item.name} className="relative group">
                                 <button
-                                    className={`flex items-center space-x-1 py-2 ${isScrolled ? 'text-gray-700' : 'text-white'
-                                        }`}
+                                    className="flex items-center space-x-1 py-2 text-gray-700"
                                 >
                                     <span>{item.name}</span>
                                     <ChevronDown className="w-4 h-4" />
@@ -86,12 +122,26 @@ const Header = () => {
 
                     {/* Right Section */}
                     <div className="hidden lg:flex items-center space-x-6">
-                        <button className={`${isScrolled ? 'text-gray-700' : 'text-white'
-                            }`}>
-                            <Search className="w-5 h-5" />
-                        </button>
-                        <button className={`${isScrolled ? 'text-gray-700' : 'text-white'
-                            }`}>
+                        {/* UI Verse Search Bar */}
+                        <StyledSearchWrapper>
+                            <form onSubmit={handleSearch}>
+                                <div className="container-input">
+                                    <input 
+                                        type="text" 
+                                        placeholder="Search" 
+                                        name="text" 
+                                        className="input"
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)} 
+                                    />
+                                    <svg fill="#000000" width="20px" height="20px" viewBox="0 0 1920 1920" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M790.588 1468.235c-373.722 0-677.647-303.924-677.647-677.647 0-373.722 303.925-677.647 677.647-677.647 373.723 0 677.647 303.925 677.647 677.647 0 373.723-303.924 677.647-677.647 677.647Zm596.781-160.715c120.396-138.692 193.807-319.285 193.807-516.932C1581.176 354.748 1226.428 0 790.588 0S0 354.748 0 790.588s354.748 790.588 790.588 790.588c197.647 0 378.24-73.411 516.932-193.807l516.028 516.142 79.963-79.963-516.142-516.028Z" fillRule="evenodd" />
+                                    </svg>
+                                </div>
+                            </form>
+                        </StyledSearchWrapper>
+
+                        <button className="text-gray-700">
                             <Bell className="w-5 h-5" />
                         </button>
                         <motion.button
@@ -100,11 +150,11 @@ const Header = () => {
                             whileTap={{ scale: 0.95 }}
                             onClick={() => { router.push('/register') }}
                         >
-                            Sign In
+                            Sign Up
                         </motion.button>
 
                         <motion.button
-                            className='bg-white text-primary px-6 py-2 rounded-lg'
+                            className='bg-white text-primary px-6 py-2 rounded-lg border border-primary'
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
                             onClick={() => { router.push('/login') }}
@@ -119,9 +169,9 @@ const Header = () => {
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                     >
                         {isMobileMenuOpen ? (
-                            <X className={`w-6 h-6 ${isScrolled ? 'text-gray-700' : 'text-white'}`} />
+                            <X className="w-6 h-6 text-gray-700" />
                         ) : (
-                            <Menu className={`w-6 h-6 ${isScrolled ? 'text-gray-700' : 'text-white'}`} />
+                            <Menu className="w-6 h-6 text-gray-700" />
                         )}
                     </button>
                 </div>
@@ -135,6 +185,25 @@ const Header = () => {
                         exit={{ opacity: 0, height: 0 }}
                     >
                         <div className="px-4 py-6 space-y-4">
+                            {/* UI Verse Search Bar for Mobile */}
+                            <StyledSearchWrapper>
+                                <form onSubmit={handleSearch}>
+                                    <div className="container-input">
+                                        <input 
+                                            type="text" 
+                                            placeholder="Search" 
+                                            name="text" 
+                                            className="input w-full"
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)} 
+                                        />
+                                        <svg fill="#000000" width="20px" height="20px" viewBox="0 0 1920 1920" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M790.588 1468.235c-373.722 0-677.647-303.924-677.647-677.647 0-373.722 303.925-677.647 677.647-677.647 373.723 0 677.647 303.925 677.647 677.647 0 373.723-303.924 677.647-677.647 677.647Zm596.781-160.715c120.396-138.692 193.807-319.285 193.807-516.932C1581.176 354.748 1226.428 0 790.588 0S0 354.748 0 790.588s354.748 790.588 790.588 790.588c197.647 0 378.24-73.411 516.932-193.807l516.028 516.142 79.963-79.963-516.142-516.028Z" fillRule="evenodd" />
+                                        </svg>
+                                    </div>
+                                </form>
+                            </StyledSearchWrapper>
+
                             {navigation.map((item) => (
                                 <div key={item.name} className="space-y-2">
                                     <div className="font-semibold text-gray-700">{item.name}</div>
@@ -155,11 +224,11 @@ const Header = () => {
                                 <button className="w-full bg-primary text-white px-6 py-2 rounded-lg"
                                     onClick={() => { router.push('/register') }}
                                 >
-                                    Sign In
+                                    Sign Up
                                 </button>
                             </div>
                             <div className="pt-4">
-                                <button className="w-full bg-white text-primary px-6 py-2 rounded-lg border-2 border-primary"
+                                <button className="w-full bg-white text-primary px-6 py-2 rounded-lg border border-primary"
                                     onClick={() => { router.push('/login') }}
                                 >
                                     Log in
@@ -172,6 +241,5 @@ const Header = () => {
         </header>
     );
 };
-
 
 export { Header };

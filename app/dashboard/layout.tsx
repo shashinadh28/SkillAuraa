@@ -6,6 +6,7 @@ import { Sidebar } from '@/components/layouts/Sidebar';
 import { useAuthRedirect } from '@/hooks/use-auth-redirect';
 import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from '@/components/ui/skeleton';
+import PendingApprovalModal from '@/components/ui/pending-approval-modal'; // Import the modal
 
 export default function DashboardLayout({
   children,
@@ -16,6 +17,7 @@ export default function DashboardLayout({
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [showFallback, setShowFallback] = useState(false);
+  const [showPendingModal, setShowPendingModal] = useState(false);
   
   // Handle timeout for loading state
   useEffect(() => {
@@ -34,6 +36,13 @@ export default function DashboardLayout({
       router.push('/login');
     }
   }, [authLoading, user, router]);
+
+  // Show pending modal when user status is pending
+  useEffect(() => {
+    if (user?.status === 'pending') {
+      setShowPendingModal(true);
+    }
+  }, [user]);
 
   if ((authLoading || redirectLoading) && !showFallback) {
     // Initial short loading state
@@ -73,7 +82,14 @@ export default function DashboardLayout({
 
   // Show dashboard with sidebar when user is loaded
   if (user) {
-    return <Sidebar>{children}</Sidebar>;
+    return (
+      <>
+        <Sidebar>{children}</Sidebar>
+        {showPendingModal && user.status === 'pending' && (
+          <PendingApprovalModal onClose={() => setShowPendingModal(false)} />
+        )}
+      </>
+    );
   }
   
   // Default fallback - should not normally reach here

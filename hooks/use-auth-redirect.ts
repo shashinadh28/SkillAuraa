@@ -4,80 +4,102 @@ import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 
+/**
+ * Custom hook to handle authentication-based redirection and role-based access control.
+ * Ensures users land on the correct dashboard or are blocked if not approved.
+ */
 export function useAuthRedirect() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const { user, loading } = useAuth();
-  const [isRedirecting, setIsRedirecting] = useState(false);
+  const router = useRouter();             // Next.js router for navigation
+  const pathname = usePathname();         // Current route path
+  const { user, loading } = useAuth();    // Get user and loading state from auth hook
+  const [isRedirecting, setIsRedirecting] = useState(false);  // Prevent multiple redirects
 
   useEffect(() => {
-    if (loading) return;
+    if (loading) return;  // Wait until auth is done loading
 
     const handleRedirect = async () => {
       try {
         setIsRedirecting(true);
 
-        // If not authenticated and not on auth pages, redirect to login
+        // If user is not logged in and trying to access protected routes
         if (!user) {
-          if (!pathname?.startsWith('/login') &&
+          // Allow access only to auth pages (login, register, forgot-password)
+          if (
+            !pathname?.startsWith('/login') &&
             !pathname?.startsWith('/register') &&
             !pathname?.startsWith('/forgot-password') &&
-            !pathname?.startsWith('/admin-login')) { // Allow access to admin login
-            console.log("Not authenticated, redirecting to login");
+            !pathname?.startsWith('/admin-login')
+          ) {
+            console.log("User not authenticated. Redirecting to login...");
             router.push('/login');
           }
         }
-        // If authenticated, make sure user is in the correct dashboard
+
+        // If user is logged in but visiting /login or /register, redirect to their dashboard
         else if (pathname === '/login' || pathname === '/register') {
-          // Handle redirection based on role including admin
           let dashboardPath;
-          if (user.role === 'admin') {
-            dashboardPath = '/dashboard/admin';
-          } else if (user.role === 'tutor') {
-            dashboardPath = '/dashboard/tutor';
-          } else {
-            dashboardPath = '/dashboard/student';
-          }
-          console.log(`Redirecting to ${dashboardPath}`);
+          if (user.role === 'admin') dashboardPath = '/dashboard/admin';
+          else if (user.role === 'tutor') dashboardPath = '/dashboard/tutor';
+          else dashboardPath = '/dashboard/student';
+
+          console.log(`Redirecting authenticated user to ${dashboardPath}`);
           router.push(dashboardPath);
         }
-        // Handle root dashboard redirect
+
+        // If user lands on generic /dashboard, redirect them to their role-based dashboard
         else if (pathname === '/dashboard') {
-          // Include admin in role-based redirection
           let dashboardPath;
-          if (user.role === 'admin') {
-            dashboardPath = '/dashboard/admin';
-          } else if (user.role === 'tutor') {
-            dashboardPath = '/dashboard/tutor';
-          } else {
-            dashboardPath = '/dashboard/student';
-          }
+          if (user.role === 'admin') dashboardPath = '/dashboard/admin';
+          else if (user.role === 'tutor') dashboardPath = '/dashboard/tutor';
+          else dashboardPath = '/dashboard/student';
+
           console.log(`Redirecting to specific dashboard: ${dashboardPath}`);
           router.push(dashboardPath);
         }
-        // Prevent access to dashboards that don't match the user's role
+
+        // If the user is a tutor, handle status-based access (pending, rejected, approved)
+        else if (user.role === 'tutor') {
+          // Tutor trying to access tutor dashboard
+          if (pathname.startsWith('/dashboard/tutor')) {
+            if (user.status === 'pending') {
+              alert('Your account is pending approval by admin.');
+              router.push('/tutor-pending'); // Optional: Create this page
+              return;
+            } else if (user.status === 'rejected') {
+              alert('Your account has been rejected by admin.');
+              router.push('/tutor-rejected'); // Optional: Create this page
+              return;
+            }
+            // If approved, allow access to tutor dashboard
+          } 
+          // Tutor trying to access unauthorized dashboard (student/admin)
+          else if (pathname.startsWith('/dashboard/admin') || pathname.startsWith('/dashboard/student')) {
+            console.log("Tutor accessing unauthorized area. Redirecting to tutor dashboard...");
+            router.push('/dashboard/tutor');
+          }
+        }
+
+        // If student tries to access tutor or admin area, block it
         else if (user.role === 'student' &&
-          (pathname?.startsWith('/dashboard/tutor') || pathname?.startsWith('/dashboard/admin'))) {
-          console.log("Student accessing unauthorized area, redirecting");
+          (pathname.startsWith('/dashboard/tutor') || pathname.startsWith('/dashboard/admin'))) {
+          console.log("Student accessing unauthorized area. Redirecting to student dashboard...");
           router.push('/dashboard/student');
         }
-        else if (user.role === 'tutor' &&
-          (pathname?.startsWith('/dashboard/student') || pathname?.startsWith('/dashboard/admin'))) {
-          console.log("Tutor accessing unauthorized area, redirecting");
-          router.push('/dashboard/tutor');
-        }
+
+        // If admin tries to access student or tutor area, block it
         else if (user.role === 'admin' &&
-          (pathname?.startsWith('/dashboard/student') || pathname?.startsWith('/dashboard/tutor'))) {
-          console.log("Admin accessing student/tutor area, redirecting");
+          (pathname.startsWith('/dashboard/student') || pathname.startsWith('/dashboard/tutor'))) {
+          console.log("Admin accessing student/tutor area. Redirecting to admin dashboard...");
           router.push('/dashboard/admin');
         }
       } finally {
-        setIsRedirecting(false);
+        setIsRedirecting(false); // Reset redirect flag
       }
     };
 
     handleRedirect();
   }, [user, loading, pathname, router]);
 
+  // Return loading state (useful to block UI until redirection is complete)
   return { loading: loading || isRedirecting };
 }

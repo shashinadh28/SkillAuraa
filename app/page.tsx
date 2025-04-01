@@ -1,6 +1,6 @@
-"use client"
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+"use client";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
   Play,
@@ -8,17 +8,27 @@ import {
   Brain,
   Target,
   Clock,
-  Globe
-} from 'lucide-react';
-import { Header } from '@/components/layouts/Header';
-import Footer from '@/components/layouts/Footer';
+  Globe,
+} from "lucide-react";
+import { Header } from "@/components/layouts/Header";
+import Footer from "@/components/layouts/Footer";
+import { PopupAd } from "@/components/PopupAd";
+
+// Add a style block for smooth scrolling
+const scrollStyle = {
+  scrollBehavior: 'smooth' as const,
+  scrollPaddingTop: '80px'
+};
 
 interface CountUpAnimationProps {
   target: number;
   duration?: number;
 }
 
-const CountUpAnimation = ({ target, duration = 2000 }: CountUpAnimationProps) => {
+const CountUpAnimation = ({
+  target,
+  duration = 2000,
+}: CountUpAnimationProps) => {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -48,7 +58,12 @@ interface TestimonialCardProps {
   rating: number;
 }
 
-const TestimonialCard = ({ name, role, content, rating }: TestimonialCardProps) => (
+const TestimonialCard = ({
+  name,
+  role,
+  content,
+  rating,
+}: TestimonialCardProps) => (
   <motion.div
     className="bg-white p-6 rounded-lg shadow-lg"
     whileHover={{ y: -5 }}
@@ -94,18 +109,21 @@ interface CourseCardProps {
   rating: number;
 }
 
-const CourseCard = ({ title, description, duration, image, price, rating }: CourseCardProps) => (
+const CourseCard = ({
+  title,
+  description,
+  duration,
+  image,
+  price,
+  rating,
+}: CourseCardProps) => (
   <motion.div
     className="bg-white rounded-lg shadow-md overflow-hidden"
     whileHover={{ y: -5 }}
     transition={{ duration: 0.2 }}
   >
     <div className="aspect-video relative bg-gray-100">
-      <img
-        src={image}
-        alt={title}
-        className="w-full h-full object-cover"
-      />
+      <img src={image} alt={title} className="w-full h-full object-cover" />
       <div className="absolute top-2 right-2 bg-white px-3 py-1 rounded-full text-sm font-semibold">
         ${price}
       </div>
@@ -130,30 +148,50 @@ export default function Home() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    // Set timeout for making content visible after 500ms
     const timeout = setTimeout(() => setIsVisible(true), 500);
-    return () => clearTimeout(timeout);
+    
+    // Enable smooth scrolling
+    document.documentElement.style.scrollBehavior = 'smooth';
+    
+    // Clean up when component unmounts
+    return () => {
+      clearTimeout(timeout);
+      document.documentElement.style.scrollBehavior = '';
+    };
   }, []);
 
+  // Function to scroll to a section
+  const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen" style={scrollStyle}>
+      {/* Using the reusable PopupAd component */}
+      <PopupAd />
 
       <Header />
 
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary to-primary/80 text-white relative overflow-hidden">
-        <motion.div
+      {/* Hero Section - Add id for scroll targeting */}
+      <section id="hero" className="pt-20 bg-gradient-to-r from-primary to-primary/80 text-white relative overflow-hidden">
+      <motion.div
           className="absolute inset-0 opacity-20"
           animate={{
-            backgroundPosition: ['0% 0%', '100% 100%'],
+            backgroundPosition: ["0% 0%", "100% 100%"],
           }}
           transition={{
             duration: 20,
             repeat: Infinity,
-            repeatType: "reverse"
+            repeatType: "reverse",
           }}
           style={{
-            backgroundImage: 'url("https://images.pexels.com/photos/1148820/pexels-photo-1148820.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2")',
-            backgroundSize: 'cover',
+            backgroundImage:
+              'url("https://images.pexels.com/photos/1148820/pexels-photo-1148820.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2")',
+            backgroundSize: "cover",
           }}
         />
         <div className="container mx-auto px-4 py-24 relative">
@@ -168,7 +206,8 @@ export default function Home() {
                 Unlock Your Potential with Expert-Led Learning
               </h1>
               <p className="text-xl opacity-90">
-                Join millions of learners worldwide and transform your career with our cutting-edge online courses.
+                Join millions of learners worldwide and transform your career
+                with our cutting-edge online courses.
               </p>
               <div className="flex gap-4">
                 <motion.button
@@ -201,6 +240,23 @@ export default function Home() {
             </motion.div>
           </div>
         </div>
+        
+        {/* Add scroll down button if needed */}
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2">
+          <button 
+            onClick={() => scrollToSection('features')}
+            className="flex flex-col items-center text-white hover:text-white/80 transition-colors"
+            aria-label="Scroll to features"
+          >
+            <span className="text-sm mb-2">Explore More</span>
+            <motion.div
+              animate={{ y: [0, 5, 0] }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+            >
+              <ArrowRight className="w-5 h-5 transform rotate-90" />
+            </motion.div>
+          </button>
+        </div>
       </section>
 
       {/* Stats Section */}
@@ -214,7 +270,8 @@ export default function Home() {
               transition={{ delay: 0.2 }}
             >
               <div className="text-4xl font-bold text-primary">
-                <CountUpAnimation target={1000} />k+
+                <CountUpAnimation target={1000} />
+                k+
               </div>
               <p className="text-gray-600">Active Learners</p>
             </motion.div>
@@ -256,7 +313,7 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="py-20">
+      <section id="features" className="py-20">
         <div className="container mx-auto px-4">
           <motion.div
             className="text-center mb-16"
@@ -264,7 +321,9 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
           >
             <h2 className="text-4xl font-bold mb-4">Why Choose Our Platform</h2>
-            <p className="text-xl text-gray-600">Discover the features that make our platform unique</p>
+            <p className="text-xl text-gray-600">
+              Discover the features that make our platform unique
+            </p>
           </motion.div>
           <div className="grid md:grid-cols-3 gap-8">
             <FeatureCard
@@ -312,19 +371,31 @@ export default function Home() {
               description="Master full-stack web development from scratch"
               duration="12 weeks"
               price={199}
-              rating={5} image={'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1471&q=80'} />
+              rating={5}
+              image={
+                "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1471&q=80"
+              }
+            />
             <CourseCard
               title="Data Science Fundamentals"
               description="Learn Python, Statistics, and Machine Learning"
               duration="10 weeks"
               price={249}
-              rating={4} image={'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1471&q=80'} />
+              rating={4}
+              image={
+                "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1471&q=80"
+              }
+            />
             <CourseCard
               title="UX/UI Design Essentials"
               description="Create beautiful and functional user interfaces"
               duration="8 weeks"
               price={179}
-              rating={5} image={'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1471&q=80'} />
+              rating={5}
+              image={
+                "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1471&q=80"
+              }
+            />
           </div>
         </div>
       </section>
@@ -338,7 +409,9 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
           >
             <h2 className="text-4xl font-bold mb-4">What Our Students Say</h2>
-            <p className="text-xl text-gray-600">Join thousands of satisfied learners worldwide</p>
+            <p className="text-xl text-gray-600">
+              Join thousands of satisfied learners worldwide
+            </p>
           </motion.div>
           <div className="grid md:grid-cols-3 gap-8">
             <TestimonialCard
@@ -372,9 +445,12 @@ export default function Home() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5 }}
           >
-            <h2 className="text-4xl font-bold mb-6">Ready to Start Your Learning Journey?</h2>
+            <h2 className="text-4xl font-bold mb-6">
+              Ready to Start Your Learning Journey?
+            </h2>
             <p className="text-xl mb-8 opacity-90">
-              Join our community of learners and take the first step towards your goals today.
+              Join our community of learners and take the first step towards
+              your goals today.
             </p>
             <motion.button
               className="bg-white text-primary px-8 py-4 rounded-lg font-semibold inline-flex items-center gap-2"
