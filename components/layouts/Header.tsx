@@ -51,6 +51,31 @@ const Header = () => {
         };
 
         window.addEventListener('scroll', handleScroll);
+        
+        // Debug mobile buttons after component mounts
+        setTimeout(() => {
+            const mobileLoginButton = document.querySelector('.mobile-login-button');
+            const mobileSignupButton = document.querySelector('.mobile-signup-button');
+            
+            if (mobileLoginButton) {
+                console.log('Mobile login button found');
+                mobileLoginButton.addEventListener('click', () => {
+                    console.log('Mobile login button clicked via direct listener');
+                });
+            } else {
+                console.log('Mobile login button not found in DOM');
+            }
+            
+            if (mobileSignupButton) {
+                console.log('Mobile signup button found');
+                mobileSignupButton.addEventListener('click', () => {
+                    console.log('Mobile signup button clicked via direct listener');
+                });
+            } else {
+                console.log('Mobile signup button not found in DOM');
+            }
+        }, 2000);
+        
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
@@ -60,6 +85,33 @@ const Header = () => {
         console.log("Searching for:", searchQuery);
         // Optionally navigate to search results page
         // router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
+    };
+
+    const handleNavigateToLogin = () => {
+        console.log('Navigating to login page');
+        setIsMobileMenuOpen(false); // Close mobile menu before navigation
+        router.push('/login');
+    };
+
+    const handleNavigateToRegister = () => {
+        console.log('Navigating to register page');
+        setIsMobileMenuOpen(false); // Close mobile menu before navigation
+        router.push('/register');
+    };
+
+    // Alternative navigation methods for mobile
+    const handleMobileLogin = () => {
+        console.log('Mobile navigation to login page');
+        setIsMobileMenuOpen(false);
+        // Try direct navigation if the router is having issues
+        window.location.href = '/login';
+    };
+
+    const handleMobileRegister = () => {
+        console.log('Mobile navigation to register page');
+        setIsMobileMenuOpen(false);
+        // Try direct navigation if the router is having issues
+        window.location.href = '/register';
     };
 
     const navigation = [
@@ -148,7 +200,7 @@ const Header = () => {
                             className="bg-primary text-white px-6 py-2 rounded-lg"
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
-                            onClick={() => { router.push('/register') }}
+                            onClick={handleNavigateToRegister}
                         >
                             Sign Up
                         </motion.button>
@@ -157,7 +209,7 @@ const Header = () => {
                             className='bg-white text-primary px-6 py-2 rounded-lg border border-primary'
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
-                            onClick={() => { router.push('/login') }}
+                            onClick={handleNavigateToLogin}
                         >
                             Log in
                         </motion.button>
@@ -221,18 +273,20 @@ const Header = () => {
                                 </div>
                             ))}
                             <div className="pt-4">
-                                <button className="w-full bg-primary text-white px-6 py-2 rounded-lg"
-                                    onClick={() => { router.push('/register') }}
+                                <a 
+                                    href="/register"
+                                    className="block w-full bg-primary text-white px-6 py-2 rounded-lg text-center mobile-signup-button"
                                 >
                                     Sign Up
-                                </button>
+                                </a>
                             </div>
                             <div className="pt-4">
-                                <button className="w-full bg-white text-primary px-6 py-2 rounded-lg border border-primary"
-                                    onClick={() => { router.push('/login') }}
+                                <a 
+                                    href="/login"
+                                    className="block w-full bg-white text-primary px-6 py-2 rounded-lg border border-primary text-center mobile-login-button"
                                 >
                                     Log in
-                                </button>
+                                </a>
                             </div>
                         </div>
                     </motion.div>

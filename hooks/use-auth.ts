@@ -8,7 +8,9 @@ import {
   onAuthStateChanged,
   sendPasswordResetEmail,
   confirmPasswordReset,
-  User as FirebaseUser
+  User as FirebaseUser,
+  GoogleAuthProvider,
+  signInWithPopup
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase/config';
@@ -124,6 +126,88 @@ export function useAuth() {
     }
   };
 
+  // New function for Google sign-up
+  const signUpWithGoogle = async (role: UserRole, skills?: string[]) => {
+    try {
+      setError(null);
+      setLoading(true);
+      console.log('Starting Google sign-up with role:', role);
+
+      // Basic Google provider with minimal configuration
+      const googleProvider = new GoogleAuthProvider();
+      
+      // Direct sign-in approach with simpler error handling
+      const result = await signInWithPopup(auth, googleProvider);
+      const { user: firebaseUser } = result;
+      
+      if (!firebaseUser) {
+        throw new Error('Failed to authenticate with Google');
+      }
+      
+      console.log('Google auth successful, Firebase user:', firebaseUser.uid);
+      
+      // Check if user already exists in Firestore
+      const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
+      
+      if (userDoc.exists()) {
+        // User exists, fetch their data
+        console.log('User exists in Firestore, retrieving data');
+        const userData = userDoc.data();
+        
+        setUser({ id: firebaseUser.uid, ...userData } as User);
+        localStorage.setItem('userId', firebaseUser.uid);
+        
+        return { 
+          userId: firebaseUser.uid, 
+          isNewUser: false,
+          role: userData.role as UserRole  // Return the actual stored role
+        };
+      } else {
+        // New user, create profile in Firestore
+        console.log('New user, creating profile in Firestore with role:', role);
+        
+        // Build a simpler user object
+        const userData: Omit<User, 'id'> = {
+          email: firebaseUser.email || '',
+          role,
+          name: firebaseUser.displayName || 'User',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          status: role === 'tutor' ? 'pending' : 'approved',
+          ...(skills && skills.length > 0 ? { skills } : {}),
+        };
+
+        await setDoc(doc(db, 'users', firebaseUser.uid), userData);
+        
+        setUser({ id: firebaseUser.uid, ...userData } as User);
+        localStorage.setItem('userId', firebaseUser.uid);
+        
+        return { 
+          userId: firebaseUser.uid, 
+          isNewUser: true,
+          role 
+        };
+      }
+    } catch (err: any) {
+      console.error('Google sign up error details:', err);
+      
+      // Simplified error handling with specific Firebase error codes
+      if (err.code === 'auth/popup-closed-by-user') {
+        setError('The Google sign-in popup was closed. Please try again.');
+      } else if (err.code === 'auth/popup-blocked') {
+        setError('Popup blocked by browser. Please allow popups for this website.');
+      } else if (err.code === 'auth/account-exists-with-different-credential') {
+        setError('An account already exists with the same email but different sign-in credentials.');
+      } else {
+        setError(err.message || 'An error occurred during Google sign up');
+      }
+      
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const signIn = async (email: string, password: string) => {
     try {
       setError(null);
@@ -220,6 +304,7 @@ export function useAuth() {
     loading: loading || !initialized,
     error,
     signUp,
+    signUpWithGoogle,
     signIn,
     signOut,
     updateProfile,
