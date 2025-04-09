@@ -112,7 +112,7 @@ export default function TutorPerformancePage() {
   const [tutors, setTutors] = useState(mockTutorPerformance);
   const [filteredTutors, setFilteredTutors] = useState(mockTutorPerformance);
   const [searchTerm, setSearchTerm] = useState('');
-  const [sortField, setSortField] = useState('totalStudents');
+  const [sortField, setSortField] = useState('averageRating');
   const [sortDirection, setSortDirection] = useState('desc');
   const [loading, setLoading] = useState(true);
   const [selectedTutor, setSelectedTutor] = useState(null);
@@ -198,9 +198,10 @@ export default function TutorPerformancePage() {
     // Sort tutors
     const sorted = [...filtered].sort((a, b) => {
       if (sortDirection === 'asc') {
-        return a[sortField] - b[sortField];
+        // Use type assertion to tell TypeScript that we know what we're doing
+        return (a as any)[sortField] - (b as any)[sortField];
       } else {
-        return b[sortField] - a[sortField];
+        return (b as any)[sortField] - (a as any)[sortField];
       }
     });
     

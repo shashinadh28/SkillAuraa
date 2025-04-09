@@ -262,7 +262,6 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
       // Update course status to 'pending'
       await updateCourse(params.courseId, {
         status: 'pending',
-        tutorName,
         modules: modules
       });
       

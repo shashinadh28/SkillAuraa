@@ -85,7 +85,6 @@ export default function CreateCoursePage() {
       const courseId = await createCourse(user.id, {
         ...data,
         status: 'pending',
-        tutorName: user.name || 'Unknown Tutor',
       }, thumbnail);
   
       console.log('Course ID:', courseId);
