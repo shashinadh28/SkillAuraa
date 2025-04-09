@@ -9,6 +9,8 @@ import {
     Bell,
 } from 'lucide-react';
 import Image from 'next/image';
+import { useAuth } from '@/hooks/use-auth';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 // Styled component for the search bar
 const StyledSearchWrapper = styled.div`
@@ -44,6 +46,7 @@ const Header = () => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const router = useRouter();
+    const { user } = useAuth();
 
     useEffect(() => {
         const handleScroll = () => {
@@ -193,26 +196,39 @@ const Header = () => {
                             </form>
                         </StyledSearchWrapper>
 
-                        <button className="text-gray-700">
-                            <Bell className="w-5 h-5" />
-                        </button>
-                        <motion.button
-                            className="bg-primary text-white px-6 py-2 rounded-lg"
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            onClick={handleNavigateToRegister}
-                        >
-                            Sign Up
-                        </motion.button>
+                        {user ? (
+                            <>
+                                <NotificationBell />
+                                <motion.button
+                                    className="bg-primary text-white px-6 py-2 rounded-lg"
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={() => router.push('/dashboard')}
+                                >
+                                    Dashboard
+                                </motion.button>
+                            </>
+                        ) : (
+                            <>
+                                <motion.button
+                                    className="bg-primary text-white px-6 py-2 rounded-lg"
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={handleNavigateToRegister}
+                                >
+                                    Sign Up
+                                </motion.button>
 
-                        <motion.button
-                            className='bg-white text-primary px-6 py-2 rounded-lg border border-primary'
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            onClick={handleNavigateToLogin}
-                        >
-                            Log in
-                        </motion.button>
+                                <motion.button
+                                    className='bg-white text-primary px-6 py-2 rounded-lg border border-primary'
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={handleNavigateToLogin}
+                                >
+                                    Log in
+                                </motion.button>
+                            </>
+                        )}
                     </div>
 
                     {/* Mobile Menu Button */}
@@ -272,21 +288,37 @@ const Header = () => {
                                     </div>
                                 </div>
                             ))}
-                            <div className="pt-4">
-                                <a 
-                                    href="/register"
-                                    className="block w-full bg-primary text-white px-6 py-2 rounded-lg text-center mobile-signup-button"
-                                >
-                                    Sign Up
-                                </a>
-                            </div>
-                            <div className="pt-4">
-                                <a 
-                                    href="/login"
-                                    className="block w-full bg-white text-primary px-6 py-2 rounded-lg border border-primary text-center mobile-login-button"
-                                >
-                                    Log in
-                                </a>
+
+                            {/* Mobile buttons */}
+                            <div className="flex flex-col space-y-3 mt-4">
+                                {user ? (
+                                    <>
+                                        <div className="flex items-center justify-between">
+                                            <button 
+                                                className="text-gray-700"
+                                                onClick={() => router.push('/dashboard')}
+                                            >
+                                                Dashboard
+                                            </button>
+                                            <NotificationBell />
+                                        </div>
+                                    </>
+                                ) : (
+                                    <>
+                                        <button 
+                                            className="bg-primary text-white px-4 py-2 rounded-lg mobile-signup-button"
+                                            onClick={handleMobileRegister}
+                                        >
+                                            Sign Up
+                                        </button>
+                                        <button 
+                                            className="bg-white text-primary px-4 py-2 rounded-lg border border-primary mobile-login-button"
+                                            onClick={handleMobileLogin}
+                                        >
+                                            Log in
+                                        </button>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </motion.div>

@@ -84,12 +84,13 @@ export default function CreateCoursePage() {
       setIsLoading(true);
       const courseId = await createCourse(user.id, {
         ...data,
-        status: 'draft',
+        status: 'pending',
+        tutorName: user.name || 'Unknown Tutor',
       }, thumbnail);
   
-      console.log('Course ID:', courseId); // Add this line to log the courseId
+      console.log('Course ID:', courseId);
   
-      toast.success('Course created successfully!');
+      toast.success('Course created successfully! It will be reviewed by our team.');
       router.push(`/dashboard/tutor/courses/${courseId}/edit`);
     } catch (error) {
       toast.error('Failed to create course. Please try again.');

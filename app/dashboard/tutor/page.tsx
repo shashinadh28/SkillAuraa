@@ -1,8 +1,9 @@
 "use client"
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { useCourses } from '@/hooks/use-courses';
+import { useAnnouncements, Announcement } from '@/hooks/use-announcements';
 import { Course, CourseStatus } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,17 +23,24 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { Tabs, TabList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { AnnouncementBanner } from '@/components/ui/announcement-banner';
 
 export default function TutorDashboard() {
   const router = useRouter();
   const { user } = useAuth();
   const { getTutorCourses, loading, updateCourse } = useCourses();
+  const { getAnnouncementsForUser } = useAnnouncements();
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedTab, setSelectedTab] = useState('published');
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [currentAnnouncementIndex, setCurrentAnnouncementIndex] = useState(0);
+  const announcementsFetchedRef = useRef(false);
 
   useEffect(() => {
     if (user?.id) {
       loadCourses();
+      loadAnnouncements();
     }
   }, [user]);
 
@@ -40,10 +48,33 @@ export default function TutorDashboard() {
     if (user?.id) {
       try {
         const tutorCourses = await getTutorCourses(user.id);
+        console.log("Fetched courses:", tutorCourses);
         setCourses(tutorCourses);
       } catch (error) {
         console.error('Error loading courses:', error);
       }
+    }
+  };
+
+  const loadAnnouncements = async () => {
+    if (!user?.role || announcementsFetchedRef.current) return;
+    
+    try {
+      const announcementsData = await getAnnouncementsForUser(user.role);
+      setAnnouncements(announcementsData);
+      announcementsFetchedRef.current = true;
+    } catch (error) {
+      console.error('Error loading announcements:', error);
+    }
+  };
+
+  const handleDismissAnnouncement = () => {
+    if (currentAnnouncementIndex < announcements.length - 1) {
+      setCurrentAnnouncementIndex(currentAnnouncementIndex + 1);
+    } else {
+      // All announcements have been viewed
+      setAnnouncements([]);
+      setCurrentAnnouncementIndex(0);
     }
   };
 
@@ -56,13 +87,21 @@ export default function TutorDashboard() {
     }
   };
 
-  const filteredCourses = courses.filter(course => course.status === selectedTab);
+  const filteredCourses = courses.filter(course => {
+    if (selectedTab === 'published') {
+      return course.status === 'published' || course.status === 'approved';
+    } else {
+      return course.status === selectedTab;
+    }
+  });
 
   const stats = {
     totalCourses: courses.length,
-    totalStudents: courses.reduce((acc, course) => acc + course.enrolledStudents, 0),
-    totalRevenue: courses.reduce((acc, course) => acc + (course.price * course.enrolledStudents), 0),
-    averageRating: courses.reduce((acc, course) => acc + course.rating, 0) / courses.length || 0,
+    totalStudents: courses.reduce((acc, course) => acc + (course.enrolledStudents || 0), 0),
+    totalRevenue: courses.reduce((acc, course) => acc + ((course.price || 0) * (course.enrolledStudents || 0)), 0),
+    averageRating: courses.length > 0 
+      ? courses.reduce((acc, course) => acc + (course.rating || 0), 0) / courses.length 
+      : 0,
   };
 
   if (loading) {
@@ -71,6 +110,13 @@ export default function TutorDashboard() {
 
   return (
     <div className="p-6 space-y-6">
+      {announcements.length > 0 && (
+        <AnnouncementBanner
+          announcement={announcements[currentAnnouncementIndex]}
+          onDismiss={handleDismissAnnouncement}
+        />
+      )}
+
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold">Welcome back, {user?.name}</h1>
@@ -169,18 +215,45 @@ function StatsCard({
 }
 
 function CourseList({ courses, onStatusChange }: { courses: Course[], onStatusChange: (courseId: string, newStatus: CourseStatus) => void }) {
+  if (courses.length === 0) {
+    return (
+      <div className="text-center py-8 text-muted-foreground">
+        No courses found in this category.
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       {courses.map(course => (
         <div key={course.id} className="flex justify-between items-center p-4 border rounded-lg">
-          <div>
+          <div className="flex-1">
             <h3 className="text-lg font-semibold">{course.title}</h3>
             <p className="text-muted-foreground">{course.description}</p>
+            {course.status === 'approved' && (
+              <Badge className="bg-green-100 text-green-800 border-green-300 mt-2">
+                Approved by admin
+              </Badge>
+            )}
+            {course.status === 'pending' && (
+              <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300 mt-2">
+                Pending approval
+              </Badge>
+            )}
           </div>
           <div className="flex space-x-2">
-            <Button variant="outline" onClick={() => onStatusChange(course.id, 'published')}>Publish</Button>
-            <Button variant="outline" onClick={() => onStatusChange(course.id, 'draft')}>Draft</Button>
-            <Button variant="outline" onClick={() => onStatusChange(course.id, 'archived')}>Archive</Button>
+            {course.status !== 'pending' && course.status !== 'approved' && (
+              <>
+                <Button variant="outline" onClick={() => onStatusChange(course.id, 'published')}>Publish</Button>
+                <Button variant="outline" onClick={() => onStatusChange(course.id, 'draft')}>Draft</Button>
+                <Button variant="outline" onClick={() => onStatusChange(course.id, 'archived')}>Archive</Button>
+              </>
+            )}
+            {course.status === 'approved' && (
+              <Button variant="outline" onClick={() => onStatusChange(course.id, 'published')}>
+                Make Public
+              </Button>
+            )}
             <Button asChild>
               <Link href={`/dashboard/tutor/courses/${course.id}/edit`}>
                 <Pencil className="mr-2 h-4 w-4" /> Edit

@@ -61,7 +61,10 @@ export default function CoursesPage() {
         return;
       }
       const availableCourses = await getAllCourses();
-      const filteredCourses = availableCourses.filter(course => course.status === 'published');
+      const filteredCourses = availableCourses.filter(
+        course => course.status === 'published' || course.status === 'approved'
+      );
+      console.log("Available courses for students:", filteredCourses);
       setCourses(filteredCourses);
     } catch (error) {
       console.error('Error loading courses:', error);

@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import Link from 'next/link';
 import { FcGoogle } from 'react-icons/fc';
+import { Loader2 } from 'lucide-react';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -29,7 +30,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 
 export function LoginForm() {
   const router = useRouter();
-  const { signIn, user, signUpWithGoogle } = useAuth();
+  const { signIn, signInWithGoogle, user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<LoginForm>({
@@ -48,12 +49,18 @@ export function LoginForm() {
       
       toast.success('Login successful!');
 
-      // The user object will be updated by the auth hook after sign-in
-      // Redirect based on user role from the auth hook
+      // Redirect based on user role
       if (user?.role === 'admin') {
         router.push('/dashboard/admin');
       } else if (user?.role === 'tutor') {
-        router.push('/dashboard/tutor');
+        if (user.status === 'approved') {
+          router.push('/dashboard/tutor');
+        } else {
+          toast.error("Account Pending", {
+            description: "Your tutor account is still pending approval. Please wait for admin approval.",
+          });
+          router.push('/');
+        }
       } else {
         router.push('/dashboard/student');
       }
@@ -70,37 +77,25 @@ export function LoginForm() {
   const handleGoogleSignIn = async () => {
     try {
       setIsLoading(true);
+      const result = await signInWithGoogle();
       
-      // Simple success indicator for better debugging
-      toast.loading('Connecting to Google...', { id: 'google-auth' });
-      
-      // We'll default to student role for Google sign-in from login page
-      const result = await signUpWithGoogle('student');
-      
-      // Immediately dismiss the loading toast
-      toast.dismiss('google-auth');
-      
-      // Show success and redirect
-      toast.success('Authentication successful!');
-      
-      // Redirect to appropriate dashboard
-      if (result.role === 'admin') {
-        router.push('/dashboard/admin');
-      } else if (result.role === 'tutor') {
-        router.push('/dashboard/tutor');
+      if (result.role === 'tutor') {
+        if (result.status === 'approved') {
+          router.push('/dashboard/tutor');
+        } else {
+          toast.error("Account Pending", {
+            description: "Your tutor account is still pending approval. Please wait for admin approval.",
+          });
+          router.push('/');
+        }
       } else {
         router.push('/dashboard/student');
       }
-      
     } catch (error) {
-      // Dismiss loading toast if there was an error
-      toast.dismiss('google-auth');
-      
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      console.error('Google sign-in error:', errorMessage);
-      
-      // Show a basic error message without complex conditions
-      toast.error('Google sign-in failed. Please try again.');
+      console.error('Google sign in error:', error);
+      toast.error("Error", {
+        description: error instanceof Error ? error.message : "An error occurred during sign in",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -153,15 +148,23 @@ export function LoginForm() {
           </div>
         </div>
         
-        <Button 
-          type="button" 
-          variant="outline" 
+        <Button
+          variant="outline"
+          className="w-full"
           onClick={handleGoogleSignIn}
-          className="w-full flex items-center justify-center gap-2"
           disabled={isLoading}
         >
-          <FcGoogle className="h-5 w-5" />
-          <span>Google</span>
+          {isLoading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Signing in...
+            </>
+          ) : (
+            <>
+              <FcGoogle className="mr-2 h-4 w-4" />
+              Continue with Google
+            </>
+          )}
         </Button>
       </form>
     </Form>

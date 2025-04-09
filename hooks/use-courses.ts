@@ -29,15 +29,24 @@ export function useCourses() {
       const coursesRef = collection(db, 'courses');
       const q = query(
         coursesRef,
-        where('status', '==', 'published'),
+        where('status', 'in', ['published', 'approved']),
       );
 
       const querySnapshot = await getDocs(q);
-      return querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      })) as Course[];
-
+      const courses = querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          createdAt: data.createdAt?.toDate() || new Date(),
+          updatedAt: data.updatedAt?.toDate() || new Date(),
+          enrolledStudents: data.enrolledStudents || 0,
+          rating: data.rating || 0,
+          price: data.price || 0
+        } as Course;
+      });
+      
+      return courses;
     } catch (err) {
       setError('Failed to fetch courses');
       throw err;
@@ -228,15 +237,25 @@ export function useCourses() {
       const q = query(
         coursesRef,
         where('tutorId', '==', tutorId),
+        where('status', 'in', ['pending', 'approved', 'published', 'draft', 'archived'])
       );
       const querySnapshot = await getDocs(q);
 
       const courses: Course[] = [];
 
       querySnapshot.forEach((doc) => {
-        courses.push({ id: doc.id, ...doc.data() } as Course);
+        const data = doc.data();
+        courses.push({
+          id: doc.id,
+          ...data,
+          createdAt: data.createdAt?.toDate() || new Date(),
+          updatedAt: data.updatedAt?.toDate() || new Date(),
+          enrolledStudents: data.enrolledStudents || 0,
+          rating: data.rating || 0,
+          price: data.price || 0,
+          modules: data.modules || []
+        } as Course);
       });
-
 
       return courses;
     } catch (err) {
@@ -252,12 +271,25 @@ export function useCourses() {
       setLoading(true);
       const courseRef = doc(db, 'courses', courseId);
       const courseDoc = await getDoc(courseRef);
+      
       if (courseDoc.exists()) {
-        return { id: courseDoc.id, ...courseDoc.data() } as Course;
+        const data = courseDoc.data();
+        return { 
+          id: courseDoc.id, 
+          ...data,
+          createdAt: data.createdAt?.toDate() || new Date(),
+          updatedAt: data.updatedAt?.toDate() || new Date(),
+          enrolledStudents: data.enrolledStudents || 0,
+          rating: data.rating || 0,
+          price: data.price || 0,
+          modules: data.modules || []
+        } as Course;
       } else {
+        console.error(`Course with ID ${courseId} not found`);
         throw new Error('Course not found');
       }
     } catch (err) {
+      console.error('Failed to fetch course:', err);
       setError('Failed to fetch course');
       throw err;
     } finally {

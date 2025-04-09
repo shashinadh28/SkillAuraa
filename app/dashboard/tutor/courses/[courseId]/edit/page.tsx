@@ -45,11 +45,22 @@ import {
 } from 'lucide-react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import Link from 'next/link';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function EditCoursePage({ params }: { params: { courseId: string } }) {
   const router = useRouter();
   const { user } = useAuth();
-  const { getCourse } = useCourses();
+  const { getCourse, updateCourse } = useCourses();
   const {
     getModules,
     createModule,
@@ -88,6 +99,8 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
     videoFile: null,
   });
   const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSubmitDialog, setShowSubmitDialog] = useState(false);
 
   useEffect(() => {
     loadCourseData();
@@ -224,369 +237,450 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
     }
   };
 
+  const handleSubmitForApproval = async () => {
+    try {
+      setIsSubmitting(true);
+      
+      // Check if the course has at least one module
+      if (!modules || modules.length === 0) {
+        toast.error('You must add at least one module before submitting for approval');
+        setIsSubmitting(false);
+        return;
+      }
+      
+      // Check if all modules have at least one content item
+      const emptyModules = modules.filter(module => !module.contents || module.contents.length === 0);
+      if (emptyModules.length > 0) {
+        toast.error(`Module "${emptyModules[0].title}" has no content. All modules must have content.`);
+        setIsSubmitting(false);
+        return;
+      }
+      
+      // Get tutor name from user object
+      const tutorName = user?.name || 'Unknown Tutor';
+      
+      // Update course status to 'pending'
+      await updateCourse(params.courseId, {
+        status: 'pending',
+        tutorName,
+        modules: modules
+      });
+      
+      toast.success('Course submitted for approval. You will be notified once it is reviewed.');
+      router.push('/dashboard/tutor/courses');
+    } catch (error) {
+      console.error('Error submitting course for approval:', error);
+      toast.error('Failed to submit course for approval');
+    } finally {
+      setIsSubmitting(false);
+      setShowSubmitDialog(false);
+    }
+  };
+
   if (loading || !course) {
     return <div>Loading...</div>;
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">{course.title}</h1>
-          <p className="text-muted-foreground">Manage course content</p>
+    <div className="container py-8">
+      <div className="flex justify-between items-center mb-8">
+        <h1 className="text-3xl font-bold">Edit Course</h1>
+        <div className="flex items-center space-x-2">
+          <Button variant="outline" onClick={() => router.push('/dashboard/tutor/courses')}>
+            Back to Courses
+          </Button>
+          
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button 
+                disabled={loading || !course || course.status === 'pending' || course.status === 'approved'}
+              >
+                {course?.status === 'pending' && 'Under Review'}
+                {course?.status === 'approved' && 'Approved'}
+                {(course?.status === 'draft' || !course?.status) && 'Submit for Approval'}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Submit Course for Approval</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to submit this course for approval? 
+                  Once submitted, you won't be able to make further changes until it's reviewed by an admin.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction 
+                  onClick={handleSubmitForApproval}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'Submitting...' : 'Submit'}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
-        <Dialog open={isAddingModule} onOpenChange={setIsAddingModule}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" /> Add Module
-            </Button>
-          </DialogTrigger>
+      </div>
+
+      <div className="p-6 space-y-6">
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-bold">{course.title}</h1>
+            <p className="text-muted-foreground">Manage course content</p>
+          </div>
+          <Dialog open={isAddingModule} onOpenChange={setIsAddingModule}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="mr-2 h-4 w-4" /> Add Module
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add New Module</DialogTitle>
+                <DialogDescription>
+                  Create a new module for your course.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Title</label>
+                  <Input
+                    value={newModule.title}
+                    onChange={(e) => setNewModule({ ...newModule, title: e.target.value })}
+                    placeholder="Enter module title"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Description</label>
+                  <Textarea
+                    value={newModule.description}
+                    onChange={(e) => setNewModule({ ...newModule, description: e.target.value })}
+                    placeholder="Enter module description"
+                  />
+                </div>
+                <div className="flex justify-end space-x-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsAddingModule(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button onClick={handleAddModule}>
+                    Add Module
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        <Accordion type="single" collapsible className="space-y-4">
+          {modules.map((module) => (
+            <AccordionItem key={module.id} value={module.id} className="border rounded-lg">
+              <AccordionTrigger className="px-4">
+                <div className="flex items-center space-x-2">
+                  <h3 className="text-lg font-semibold">{module.title}</h3>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="px-4 pb-4">
+                <div className="space-y-4">
+                  <p className="text-muted-foreground">{module.description}</p>
+
+                  <div className="flex justify-between items-center">
+                    <div className='flex flex-row gap-5'>
+                      <Dialog open={isAddingContent && selectedModule?.id === module.id}
+                        onOpenChange={(open) => {
+                          setIsAddingContent(open);
+                          if (open) setSelectedModule(module);
+                        }}>
+                        <DialogTrigger asChild>
+                          <Button variant="outline" size="sm">
+                            <Plus className="mr-2 h-4 w-4" /> Add Content
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Add Module Content</DialogTitle>
+                            <DialogDescription>
+                              Add a new lesson, video, or quiz to this module.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className="space-y-4">
+                            <div>
+                              <label className="block text-sm font-medium mb-1">Content Type</label>
+                              <Select
+                                value={newContent.type}
+                                onValueChange={(value: 'text' | 'video' | 'quiz') =>
+                                  setNewContent({ ...newContent, type: value, content: '' })
+                                }
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select content type" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="text">Text Lesson</SelectItem>
+                                  <SelectItem value="video">Video</SelectItem>
+                                  <SelectItem value="quiz">Quiz</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium mb-1">Title</label>
+                              <Input
+                                value={newContent.title}
+                                onChange={(e) => setNewContent({ ...newContent, title: e.target.value })}
+                                placeholder="Enter content title"
+                              />
+                            </div>
+                            {newContent.type === 'text' && (
+                              <div>
+                                <label className="block text-sm font-medium mb-1">Content</label>
+                                <Textarea
+                                  value={newContent.content}
+                                  onChange={(e) => setNewContent({ ...newContent, content: e.target.value })}
+                                  placeholder="Enter lesson content"
+                                  className="h-32"
+                                />
+                              </div>
+                            )}
+                            {newContent.type === 'video' && (
+                              <div className="space-y-4">
+                                <div>
+                                  <label className="block text-sm font-medium mb-1">Video File</label>
+                                  <Input
+                                    type="file"
+                                    accept="video/*"
+                                    onChange={(e) => {
+                                      const file = e.target.files?.[0];
+                                      if (file) {
+                                        setNewContent({
+                                          ...newContent,
+                                          videoFile: file,
+                                          content: file.name
+                                        });
+                                      }
+                                    }}
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-sm font-medium mb-1">Description (Optional)</label>
+                                  <Textarea
+                                    value={newContent.description || ''}
+                                    onChange={(e) => setNewContent({ ...newContent, description: e.target.value })}
+                                    placeholder="Add text content to display below the video"
+                                    className="h-24"
+                                  />
+                                </div>
+                              </div>
+                            )}
+                            {newContent.type === 'quiz' && (
+                              <div>
+                                <label className="block text-sm font-medium mb-1">Quiz Questions</label>
+                                <Textarea
+                                  value={newContent.content}
+                                  onChange={(e) => setNewContent({ ...newContent, content: e.target.value })}
+                                  placeholder="Enter quiz questions in JSON format"
+                                  className="h-32"
+                                />
+                              </div>
+                            )}
+                            <div className="flex justify-end space-x-2">
+                              <Button
+                                variant="outline"
+                                onClick={() => setIsAddingContent(false)}
+                              >
+                                Cancel
+                              </Button>
+                              <Button onClick={handleAddContent}>
+                                Add Content
+                              </Button>
+                            </div>
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+
+                      <Button asChild variant="outline" size="sm">
+                        <Link href={`/dashboard/tutor/courses/${params.courseId}/edit/${module.id}/quiz`}>
+                          <FileQuestion className="mr-2 h-4 w-4" /> Add Quiz
+                        </Link>
+                      </Button>
+                    </div>
+
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => handleDeleteModule(module.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+
+                  <DragDropContext onDragEnd={handleDragEnd}>
+                    <Droppable droppableId={module.id}>
+                      {(provided) => (
+                        <div
+                          {...provided.droppableProps}
+                          ref={provided.innerRef}
+                          className="space-y-2"
+                        >
+                          {module.contents?.map((content, index) => (
+                            <Draggable key={content.id} draggableId={content.id} index={index}>
+                              {(provided) => (
+                                <div
+                                  ref={provided.innerRef}
+                                  {...provided.draggableProps}
+                                  {...provided.dragHandleProps}
+                                  className="bg-white border rounded-md p-3 flex items-center justify-between"
+                                >
+                                  <div className="flex items-center space-x-3">
+                                    <Grip className="h-4 w-4 text-muted-foreground" />
+                                    {content.type === 'video' && <PlayCircle className="h-4 w-4" />}
+                                    {content.type === 'text' && <FileText className="h-4 w-4" />}
+                                    {content.type === 'quiz' && <FileQuestion className="h-4 w-4" />}
+                                    <span>{content.title}</span>
+                                  </div>
+                                  <div className="flex space-x-2">
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => {
+                                        setSelectedContent(content);
+                                        setSelectedModule(module);
+                                        setIsEditingContent(true);
+                                      }}
+                                    >
+                                      <Pencil className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => handleDeleteContent(content.id, content.type, content.content)}
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </div>
+                                </div>
+                              )}
+                            </Draggable>
+                          ))}
+                          {provided.placeholder}
+                        </div>
+                      )}
+                    </Droppable>
+                  </DragDropContext>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+
+        <Dialog open={isEditingContent} onOpenChange={setIsEditingContent}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Add New Module</DialogTitle>
+              <DialogTitle>Edit Module Content</DialogTitle>
               <DialogDescription>
-                Create a new module for your course.
+                Edit the content of this module.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div>
+                <label className="block text-sm font-medium mb-1">Content Type</label>
+                <Select
+                  value={selectedContent?.type}
+                  onValueChange={(value: 'text' | 'video' | 'quiz') =>
+                    setSelectedContent(selectedContent ? { ...selectedContent, type: value, content: '' } : null)
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select content type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="text">Text Lesson</SelectItem>
+                    <SelectItem value="video">Video</SelectItem>
+                    <SelectItem value="quiz">Quiz</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
                 <label className="block text-sm font-medium mb-1">Title</label>
                 <Input
-                  value={newModule.title}
-                  onChange={(e) => setNewModule({ ...newModule, title: e.target.value })}
-                  placeholder="Enter module title"
+                  value={selectedContent?.title}
+                  onChange={(e) => setSelectedContent(selectedContent ? { ...selectedContent, title: e.target.value } : null)}
+                  placeholder="Enter content title"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Description</label>
-                <Textarea
-                  value={newModule.description}
-                  onChange={(e) => setNewModule({ ...newModule, description: e.target.value })}
-                  placeholder="Enter module description"
-                />
-              </div>
+
+              {selectedContent?.type === 'text' && (
+                <div>
+                  <label className="block text-sm font-medium mb-1">Content</label>
+                  <Textarea
+                    value={selectedContent?.content}
+                    onChange={(e) => setSelectedContent(selectedContent ? { ...selectedContent, content: e.target.value } : null)}
+                    placeholder="Enter lesson content"
+                    className="h-32"
+                  />
+                </div>
+              )}
+
+              {selectedContent?.type === 'video' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-1">Video File</label>
+                    <Input
+                      type="file"
+                      accept="video/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          setSelectedContent(selectedContent ? {
+                            ...selectedContent,
+                            content: file.name
+                          } : null);
+                        }
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-1">Description (Optional)</label>
+                    <Textarea
+                      value={selectedContent?.description || ''}
+                      onChange={(e) => setSelectedContent(selectedContent ?
+                        { ...selectedContent, description: e.target.value } : null)}
+                      placeholder="Add text content to display below the video"
+                      className="h-24"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {selectedContent?.type === 'quiz' && (
+                <div>
+                  <label className="block text-sm font-medium mb-1">Quiz Questions</label>
+                  <Textarea
+                    value={selectedContent?.content}
+                    onChange={(e) => setSelectedContent({ ...selectedContent, content: e.target.value })}
+                    placeholder="Enter quiz questions in JSON format"
+                    className="h-32"
+                  />
+                </div>
+              )}
+
               <div className="flex justify-end space-x-2">
                 <Button
                   variant="outline"
-                  onClick={() => setIsAddingModule(false)}
+                  onClick={() => setIsEditingContent(false)}
                 >
                   Cancel
                 </Button>
-                <Button onClick={handleAddModule}>
-                  Add Module
+                <Button onClick={handleEditContent}>
+                  Save Changes
                 </Button>
               </div>
             </div>
           </DialogContent>
         </Dialog>
       </div>
-
-      <Accordion type="single" collapsible className="space-y-4">
-        {modules.map((module) => (
-          <AccordionItem key={module.id} value={module.id} className="border rounded-lg">
-            <AccordionTrigger className="px-4">
-              <div className="flex items-center space-x-2">
-                <h3 className="text-lg font-semibold">{module.title}</h3>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="px-4 pb-4">
-              <div className="space-y-4">
-                <p className="text-muted-foreground">{module.description}</p>
-
-                <div className="flex justify-between items-center">
-                  <div className='flex flex-row gap-5'>
-                    <Dialog open={isAddingContent && selectedModule?.id === module.id}
-                      onOpenChange={(open) => {
-                        setIsAddingContent(open);
-                        if (open) setSelectedModule(module);
-                      }}>
-                      <DialogTrigger asChild>
-                        <Button variant="outline" size="sm">
-                          <Plus className="mr-2 h-4 w-4" /> Add Content
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent>
-                        <DialogHeader>
-                          <DialogTitle>Add Module Content</DialogTitle>
-                          <DialogDescription>
-                            Add a new lesson, video, or quiz to this module.
-                          </DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-4">
-                          <div>
-                            <label className="block text-sm font-medium mb-1">Content Type</label>
-                            <Select
-                              value={newContent.type}
-                              onValueChange={(value: 'text' | 'video' | 'quiz') =>
-                                setNewContent({ ...newContent, type: value, content: '' })
-                              }
-                            >
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select content type" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="text">Text Lesson</SelectItem>
-                                <SelectItem value="video">Video</SelectItem>
-                                <SelectItem value="quiz">Quiz</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <div>
-                            <label className="block text-sm font-medium mb-1">Title</label>
-                            <Input
-                              value={newContent.title}
-                              onChange={(e) => setNewContent({ ...newContent, title: e.target.value })}
-                              placeholder="Enter content title"
-                            />
-                          </div>
-                          {newContent.type === 'text' && (
-                            <div>
-                              <label className="block text-sm font-medium mb-1">Content</label>
-                              <Textarea
-                                value={newContent.content}
-                                onChange={(e) => setNewContent({ ...newContent, content: e.target.value })}
-                                placeholder="Enter lesson content"
-                                className="h-32"
-                              />
-                            </div>
-                          )}
-                          {newContent.type === 'video' && (
-                            <div className="space-y-4">
-                              <div>
-                                <label className="block text-sm font-medium mb-1">Video File</label>
-                                <Input
-                                  type="file"
-                                  accept="video/*"
-                                  onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) {
-                                      setNewContent({
-                                        ...newContent,
-                                        videoFile: file,
-                                        content: file.name
-                                      });
-                                    }
-                                  }}
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-sm font-medium mb-1">Description (Optional)</label>
-                                <Textarea
-                                  value={newContent.description || ''}
-                                  onChange={(e) => setNewContent({ ...newContent, description: e.target.value })}
-                                  placeholder="Add text content to display below the video"
-                                  className="h-24"
-                                />
-                              </div>
-                            </div>
-                          )}
-                          {newContent.type === 'quiz' && (
-                            <div>
-                              <label className="block text-sm font-medium mb-1">Quiz Questions</label>
-                              <Textarea
-                                value={newContent.content}
-                                onChange={(e) => setNewContent({ ...newContent, content: e.target.value })}
-                                placeholder="Enter quiz questions in JSON format"
-                                className="h-32"
-                              />
-                            </div>
-                          )}
-                          <div className="flex justify-end space-x-2">
-                            <Button
-                              variant="outline"
-                              onClick={() => setIsAddingContent(false)}
-                            >
-                              Cancel
-                            </Button>
-                            <Button onClick={handleAddContent}>
-                              Add Content
-                            </Button>
-                          </div>
-                        </div>
-                      </DialogContent>
-                    </Dialog>
-
-                    <Button asChild variant="outline" size="sm">
-                      <Link href={`/dashboard/tutor/courses/${params.courseId}/edit/${module.id}/quiz`}>
-                        <FileQuestion className="mr-2 h-4 w-4" /> Add Quiz
-                      </Link>
-                    </Button>
-                  </div>
-
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => handleDeleteModule(module.id)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-
-                <DragDropContext onDragEnd={handleDragEnd}>
-                  <Droppable droppableId={module.id}>
-                    {(provided) => (
-                      <div
-                        {...provided.droppableProps}
-                        ref={provided.innerRef}
-                        className="space-y-2"
-                      >
-                        {module.contents?.map((content, index) => (
-                          <Draggable key={content.id} draggableId={content.id} index={index}>
-                            {(provided) => (
-                              <div
-                                ref={provided.innerRef}
-                                {...provided.draggableProps}
-                                {...provided.dragHandleProps}
-                                className="bg-white border rounded-md p-3 flex items-center justify-between"
-                              >
-                                <div className="flex items-center space-x-3">
-                                  <Grip className="h-4 w-4 text-muted-foreground" />
-                                  {content.type === 'video' && <PlayCircle className="h-4 w-4" />}
-                                  {content.type === 'text' && <FileText className="h-4 w-4" />}
-                                  {content.type === 'quiz' && <FileQuestion className="h-4 w-4" />}
-                                  <span>{content.title}</span>
-                                </div>
-                                <div className="flex space-x-2">
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => {
-                                      setSelectedContent(content);
-                                      setSelectedModule(module);
-                                      setIsEditingContent(true);
-                                    }}
-                                  >
-                                    <Pencil className="h-4 w-4" />
-                                  </Button>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => handleDeleteContent(content.id, content.type, content.content)}
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                </div>
-                              </div>
-                            )}
-                          </Draggable>
-                        ))}
-                        {provided.placeholder}
-                      </div>
-                    )}
-                  </Droppable>
-                </DragDropContext>
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
-
-      <Dialog open={isEditingContent} onOpenChange={setIsEditingContent}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit Module Content</DialogTitle>
-            <DialogDescription>
-              Edit the content of this module.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Content Type</label>
-              <Select
-                value={selectedContent?.type}
-                onValueChange={(value: 'text' | 'video' | 'quiz') =>
-                  setSelectedContent(selectedContent ? { ...selectedContent, type: value, content: '' } : null)
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select content type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="text">Text Lesson</SelectItem>
-                  <SelectItem value="video">Video</SelectItem>
-                  <SelectItem value="quiz">Quiz</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">Title</label>
-              <Input
-                value={selectedContent?.title}
-                onChange={(e) => setSelectedContent(selectedContent ? { ...selectedContent, title: e.target.value } : null)}
-                placeholder="Enter content title"
-              />
-            </div>
-
-            {selectedContent?.type === 'text' && (
-              <div>
-                <label className="block text-sm font-medium mb-1">Content</label>
-                <Textarea
-                  value={selectedContent?.content}
-                  onChange={(e) => setSelectedContent(selectedContent ? { ...selectedContent, content: e.target.value } : null)}
-                  placeholder="Enter lesson content"
-                  className="h-32"
-                />
-              </div>
-            )}
-
-            {selectedContent?.type === 'video' && (
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">Video File</label>
-                  <Input
-                    type="file"
-                    accept="video/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        setSelectedContent(selectedContent ? {
-                          ...selectedContent,
-                          content: file.name
-                        } : null);
-                      }
-                    }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1">Description (Optional)</label>
-                  <Textarea
-                    value={selectedContent?.description || ''}
-                    onChange={(e) => setSelectedContent(selectedContent ?
-                      { ...selectedContent, description: e.target.value } : null)}
-                    placeholder="Add text content to display below the video"
-                    className="h-24"
-                  />
-                </div>
-              </div>
-            )}
-
-            {selectedContent?.type === 'quiz' && (
-              <div>
-                <label className="block text-sm font-medium mb-1">Quiz Questions</label>
-                <Textarea
-                  value={selectedContent?.content}
-                  onChange={(e) => setSelectedContent({ ...selectedContent, content: e.target.value })}
-                  placeholder="Enter quiz questions in JSON format"
-                  className="h-32"
-                />
-              </div>
-            )}
-
-            <div className="flex justify-end space-x-2">
-              <Button
-                variant="outline"
-                onClick={() => setIsEditingContent(false)}
-              >
-                Cancel
-              </Button>
-              <Button onClick={handleEditContent}>
-                Save Changes
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

@@ -48,19 +48,36 @@ export default function CourseDetailsPage({ params }: { params: { courseId: stri
   const loadCourseData = async () => {
     try {
       setLoading(true);
+      console.log("Loading course data for ID:", params.courseId);
+      
+      // First try to get the course data
       const courseData = await getCourse(params.courseId);
-      const moduleData = await getModules(params.courseId);
-
       setCourse(courseData);
-      setModules(moduleData);
+      
+      // Then try to get the modules
+      try {
+        const moduleData = await getModules(params.courseId);
+        setModules(moduleData);
+      } catch (moduleError) {
+        console.error("Error loading modules:", moduleError);
+        // Set empty modules array but don't fail the whole load
+        setModules([]);
+      }
 
+      // Try to get progress data if user is logged in
       if (user) {
-        const progressData = await getCourseProgress(user.id, params.courseId);
-        if (progressData) {
-          setProgress(progressData.overallProgress);
+        try {
+          const progressData = await getCourseProgress(user.id, params.courseId);
+          if (progressData) {
+            setProgress(progressData.overallProgress);
+          }
+        } catch (progressError) {
+          console.error("Error loading progress:", progressError);
+          // Don't fail if we can't get progress
         }
       }
     } catch (error) {
+      console.error("Error loading course data:", error);
       toast.error('Failed to load course data');
       router.push('/courses');
     } finally {

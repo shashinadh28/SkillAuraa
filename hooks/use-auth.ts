@@ -126,17 +126,13 @@ export function useAuth() {
     }
   };
 
-  // New function for Google sign-up
   const signUpWithGoogle = async (role: UserRole, skills?: string[]) => {
     try {
       setError(null);
       setLoading(true);
       console.log('Starting Google sign-up with role:', role);
 
-      // Basic Google provider with minimal configuration
       const googleProvider = new GoogleAuthProvider();
-      
-      // Direct sign-in approach with simpler error handling
       const result = await signInWithPopup(auth, googleProvider);
       const { user: firebaseUser } = result;
       
@@ -150,23 +146,45 @@ export function useAuth() {
       const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
       
       if (userDoc.exists()) {
-        // User exists, fetch their data
-        console.log('User exists in Firestore, retrieving data');
+        // User exists, check if they're trying to change their role
         const userData = userDoc.data();
+        console.log('Existing user data:', userData);
         
+        if (userData.role !== role) {
+          // User is trying to change their role, update it
+          await updateDoc(doc(db, 'users', firebaseUser.uid), {
+            role,
+            status: role === 'tutor' ? 'pending' : 'approved',
+            updatedAt: new Date(),
+            ...(role === 'tutor' && skills ? { skills } : {}),
+          });
+          
+          const updatedUser = { id: firebaseUser.uid, ...userData, role, status: role === 'tutor' ? 'pending' : 'approved' } as User;
+          setUser(updatedUser);
+          localStorage.setItem('userId', firebaseUser.uid);
+          
+          return { 
+            userId: firebaseUser.uid, 
+            isNewUser: false,
+            role,
+            status: role === 'tutor' ? 'pending' : 'approved'
+          };
+        }
+        
+        // Role hasn't changed, return existing data
         setUser({ id: firebaseUser.uid, ...userData } as User);
         localStorage.setItem('userId', firebaseUser.uid);
         
         return { 
           userId: firebaseUser.uid, 
           isNewUser: false,
-          role: userData.role as UserRole  // Return the actual stored role
+          role: userData.role as UserRole,
+          status: userData.status
         };
       } else {
         // New user, create profile in Firestore
         console.log('New user, creating profile in Firestore with role:', role);
         
-        // Build a simpler user object
         const userData: Omit<User, 'id'> = {
           email: firebaseUser.email || '',
           role,
@@ -174,7 +192,7 @@ export function useAuth() {
           createdAt: new Date(),
           updatedAt: new Date(),
           status: role === 'tutor' ? 'pending' : 'approved',
-          ...(skills && skills.length > 0 ? { skills } : {}),
+          ...(role === 'tutor' && skills ? { skills } : {}),
         };
 
         await setDoc(doc(db, 'users', firebaseUser.uid), userData);
@@ -185,13 +203,13 @@ export function useAuth() {
         return { 
           userId: firebaseUser.uid, 
           isNewUser: true,
-          role 
+          role,
+          status: userData.status
         };
       }
     } catch (err: any) {
       console.error('Google sign up error details:', err);
       
-      // Simplified error handling with specific Firebase error codes
       if (err.code === 'auth/popup-closed-by-user') {
         setError('The Google sign-in popup was closed. Please try again.');
       } else if (err.code === 'auth/popup-blocked') {
@@ -218,6 +236,80 @@ export function useAuth() {
       return firebaseUser.uid;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred during sign in');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const signInWithGoogle = async () => {
+    try {
+      setError(null);
+      setLoading(true);
+      console.log('Starting Google sign-in');
+
+      const googleProvider = new GoogleAuthProvider();
+      const result = await signInWithPopup(auth, googleProvider);
+      const { user: firebaseUser } = result;
+      
+      if (!firebaseUser) {
+        throw new Error('Failed to authenticate with Google');
+      }
+      
+      console.log('Google auth successful, Firebase user:', firebaseUser.uid);
+      
+      // Check if user exists in Firestore
+      const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
+      
+      if (userDoc.exists()) {
+        const userData = userDoc.data();
+        console.log('Existing user data:', userData);
+        
+        setUser({ id: firebaseUser.uid, ...userData } as User);
+        localStorage.setItem('userId', firebaseUser.uid);
+        
+        return { 
+          userId: firebaseUser.uid,
+          role: userData.role as UserRole,
+          status: userData.status
+        };
+      } else {
+        // User doesn't exist in Firestore, create a new student account
+        console.log('New user, creating student profile in Firestore');
+        
+        const userData: Omit<User, 'id'> = {
+          email: firebaseUser.email || '',
+          role: 'student',
+          name: firebaseUser.displayName || 'User',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          status: 'approved'
+        };
+
+        await setDoc(doc(db, 'users', firebaseUser.uid), userData);
+        
+        setUser({ id: firebaseUser.uid, ...userData } as User);
+        localStorage.setItem('userId', firebaseUser.uid);
+        
+        return { 
+          userId: firebaseUser.uid,
+          role: 'student',
+          status: 'approved'
+        };
+      }
+    } catch (err: any) {
+      console.error('Google sign in error details:', err);
+      
+      if (err.code === 'auth/popup-closed-by-user') {
+        setError('The Google sign-in popup was closed. Please try again.');
+      } else if (err.code === 'auth/popup-blocked') {
+        setError('Popup blocked by browser. Please allow popups for this website.');
+      } else if (err.code === 'auth/account-exists-with-different-credential') {
+        setError('An account already exists with the same email but different sign-in credentials.');
+      } else {
+        setError(err.message || 'An error occurred during Google sign in');
+      }
+      
       throw err;
     } finally {
       setLoading(false);
@@ -306,6 +398,7 @@ export function useAuth() {
     signUp,
     signUpWithGoogle,
     signIn,
+    signInWithGoogle,
     signOut,
     updateProfile,
     resetPassword,

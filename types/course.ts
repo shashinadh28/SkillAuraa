@@ -1,4 +1,4 @@
-export type CourseStatus = 'draft' | 'published' | 'archived';
+export type CourseStatus = 'draft' | 'published' | 'archived' | 'pending' | 'rejected' | 'approved';
 export type ContentType = 'video' | 'text' | 'quiz';
 export type QuestionType = 'single' | 'multiple';
 

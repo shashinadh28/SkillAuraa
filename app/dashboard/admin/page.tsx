@@ -14,7 +14,12 @@ import {
   GraduationCap, 
   BookOpen,
   DollarSign,
-  UserCog
+  UserCog,
+  BarChart2,
+  CheckSquare,
+  Bell,
+  User,
+  Shield
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -94,6 +99,7 @@ export default function AdminDashboard() {
         />
       </div>
 
+      <h2 className="text-xl font-bold mt-8 mb-4">Administrative Tools</h2>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <QuickActionCard
           title="Manage Tutors"
@@ -102,18 +108,38 @@ export default function AdminDashboard() {
           href="/dashboard/admin/tutors"
         />
         <QuickActionCard
-          title="Manage Courses"
-          description="Review and manage courses on the platform"
-          icon={<BookOpen className="h-5 w-5" />}
-          href="/dashboard/admin/courses"
-          disabled={true}
+          title="Tutor Performance"
+          description="Monitor tutor ratings, enrollments, and completion rates"
+          icon={<BarChart2 className="h-5 w-5" />}
+          href="/dashboard/admin/tutors/performance"
+        />
+        <QuickActionCard
+          title="Course Approval"
+          description="Review and approve courses before they go live"
+          icon={<CheckSquare className="h-5 w-5" />}
+          href="/dashboard/admin/courses/approval"
+        />
+      </div>
+
+      <h2 className="text-xl font-bold mt-8 mb-4">Platform Management</h2>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <QuickActionCard
+          title="Announcements"
+          description="Send platform-wide or targeted notifications"
+          icon={<Bell className="h-5 w-5" />}
+          href="/dashboard/admin/announcements"
         />
         <QuickActionCard
           title="User Management"
-          description="Manage all platform users and their permissions"
-          icon={<Users className="h-5 w-5" />}
+          description="Manage all users, reset passwords, and check activity"
+          icon={<User className="h-5 w-5" />}
           href="/dashboard/admin/users"
-          disabled={true}
+        />
+        <QuickActionCard
+          title="Content Moderation"
+          description="Monitor and moderate discussions, reviews, and comments"
+          icon={<Shield className="h-5 w-5" />}
+          href="/dashboard/admin/moderation"
         />
       </div>
     </div>

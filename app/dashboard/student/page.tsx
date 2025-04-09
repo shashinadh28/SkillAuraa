@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { useCourses } from '@/hooks/use-courses';
+import { useAnnouncements, Announcement } from '@/hooks/use-announcements';
 import { Course, CourseProgress } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,11 +32,13 @@ import {
   GraduationCap
 } from 'lucide-react';
 import Link from 'next/link';
+import { AnnouncementBanner } from '@/components/ui/announcement-banner';
 
 export default function StudentDashboard() {
   const router = useRouter();
   const { user } = useAuth();
   const { getEnrolledCourses, getCourseProgress } = useCourses();
+  const { getAnnouncementsForUser } = useAnnouncements();
   
   const [courses, setCourses] = useState<Course[]>([]);
   const [coursesProgress, setCoursesProgress] = useState<Record<string, CourseProgress>>({});
@@ -43,10 +46,14 @@ export default function StudentDashboard() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
   const [loading, setLoading] = useState(true);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [currentAnnouncementIndex, setCurrentAnnouncementIndex] = useState(0);
+  const announcementsFetchedRef = useRef(false);
 
   useEffect(() => {
     if (user?.id) {
       loadCourses();
+      loadAnnouncements();
     }
   }, [user]);
 
@@ -73,6 +80,28 @@ export default function StudentDashboard() {
     }
   };
 
+  const loadAnnouncements = async () => {
+    if (!user?.role || announcementsFetchedRef.current) return;
+    
+    try {
+      const announcementsData = await getAnnouncementsForUser(user.role);
+      setAnnouncements(announcementsData);
+      announcementsFetchedRef.current = true;
+    } catch (error) {
+      console.error('Error loading announcements:', error);
+    }
+  };
+
+  const handleDismissAnnouncement = () => {
+    if (currentAnnouncementIndex < announcements.length - 1) {
+      setCurrentAnnouncementIndex(currentAnnouncementIndex + 1);
+    } else {
+      // All announcements have been viewed
+      setAnnouncements([]);
+      setCurrentAnnouncementIndex(0);
+    }
+  };
+
   const filteredCourses = courses.filter(course => {
     const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          course.description.toLowerCase().includes(searchTerm.toLowerCase());
@@ -88,6 +117,13 @@ export default function StudentDashboard() {
 
   return (
     <div className="p-6 space-y-6">
+      {announcements.length > 0 && (
+        <AnnouncementBanner
+          announcement={announcements[currentAnnouncementIndex]}
+          onDismiss={handleDismissAnnouncement}
+        />
+      )}
+
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold">Welcome back, {user?.name}</h1>
@@ -96,7 +132,7 @@ export default function StudentDashboard() {
           </p>
         </div>
         <Button asChild>
-          <Link href="/dashboard/student/courses/browse-courses">
+          <Link href="/courses">
             <BookOpen className="mr-2 h-4 w-4" /> Browse Courses
           </Link>
         </Button>
