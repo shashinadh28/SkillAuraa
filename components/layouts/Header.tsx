@@ -196,39 +196,24 @@ const Header = () => {
                             </form>
                         </StyledSearchWrapper>
 
-                        {user ? (
-                            <>
-                                <NotificationBell />
-                                <motion.button
-                                    className="bg-primary text-white px-6 py-2 rounded-lg"
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    onClick={() => router.push('/dashboard')}
-                                >
-                                    Dashboard
-                                </motion.button>
-                            </>
-                        ) : (
-                            <>
-                                <motion.button
-                                    className="bg-primary text-white px-6 py-2 rounded-lg"
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    onClick={handleNavigateToRegister}
-                                >
-                                    Sign Up
-                                </motion.button>
+                        {/* Always show Login and Sign Up buttons */}
+                        <motion.button
+                            className="text-primary font-medium hover:text-primary/80"
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={handleNavigateToLogin}
+                        >
+                            Log in
+                        </motion.button>
 
-                                <motion.button
-                                    className='bg-white text-primary px-6 py-2 rounded-lg border border-primary'
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    onClick={handleNavigateToLogin}
-                                >
-                                    Log in
-                                </motion.button>
-                            </>
-                        )}
+                        <motion.button
+                            className="bg-primary text-white px-6 py-2 rounded-lg"
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={handleNavigateToRegister}
+                        >
+                            Sign Up
+                        </motion.button>
                     </div>
 
                     {/* Mobile Menu Button */}
@@ -291,34 +276,19 @@ const Header = () => {
 
                             {/* Mobile buttons */}
                             <div className="flex flex-col space-y-3 mt-4">
-                                {user ? (
-                                    <>
-                                        <div className="flex items-center justify-between">
-                                            <button 
-                                                className="text-gray-700"
-                                                onClick={() => router.push('/dashboard')}
-                                            >
-                                                Dashboard
-                                            </button>
-                                            <NotificationBell />
-                                        </div>
-                                    </>
-                                ) : (
-                                    <>
-                                        <button 
-                                            className="bg-primary text-white px-4 py-2 rounded-lg mobile-signup-button"
-                                            onClick={handleMobileRegister}
-                                        >
-                                            Sign Up
-                                        </button>
-                                        <button 
-                                            className="bg-white text-primary px-4 py-2 rounded-lg border border-primary mobile-login-button"
-                                            onClick={handleMobileLogin}
-                                        >
-                                            Log in
-                                        </button>
-                                    </>
-                                )}
+                                {/* Always show Sign Up and Login buttons */}
+                                <button 
+                                    className="bg-primary text-white px-4 py-2 rounded-lg mobile-signup-button"
+                                    onClick={handleMobileRegister}
+                                >
+                                    Sign Up
+                                </button>
+                                <button 
+                                    className="bg-white text-primary px-4 py-2 rounded-lg border border-primary mobile-login-button"
+                                    onClick={handleMobileLogin}
+                                >
+                                    Log in
+                                </button>
                             </div>
                         </div>
                     </motion.div>

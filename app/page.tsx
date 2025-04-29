@@ -9,6 +9,9 @@ import {
   Target,
   Clock,
   Globe,
+  Quote,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { Header } from "@/components/layouts/Header";
 import Footer from "@/components/layouts/Footer";
@@ -55,29 +58,46 @@ interface TestimonialCardProps {
   name: string;
   role: string;
   content: string;
-  rating: number;
+  image?: string;
 }
 
 const TestimonialCard = ({
   name,
   role,
   content,
-  rating,
+  image = "https://i.pravatar.cc/150?img=1", // Default avatar if not provided
 }: TestimonialCardProps) => (
   <motion.div
-    className="bg-white p-6 rounded-lg shadow-lg"
-    whileHover={{ y: -5 }}
-    transition={{ duration: 0.2 }}
+    className="bg-gray-50 p-6 pt-8 rounded-md text-center flex flex-col items-center max-w-sm mx-auto shadow-sm"
+    whileHover={{ 
+      y: -10, 
+      boxShadow: "0 10px 25px rgba(0, 0, 0, 0.1)", 
+      backgroundColor: "#ffffff" 
+    }}
+    transition={{ duration: 0.3 }}
   >
-    <div className="flex items-center gap-2 mb-4">
-      {[...Array(rating)].map((_, i) => (
-        <Star key={i} className="w-4 h-4 text-yellow-400 fill-current" />
-      ))}
+    {/* Profile image at top */}
+    <div className="w-20 h-20 rounded-full overflow-hidden mb-6 border-2 border-white shadow-lg">
+      <img 
+        src={image} 
+        alt={name}
+        className="w-full h-full object-cover"
+      />
     </div>
-    <p className="text-gray-600 mb-4">{content}</p>
-    <div>
-      <p className="font-semibold">{name}</p>
-      <p className="text-sm text-gray-500">{role}</p>
+    
+    {/* Content */}
+    <div className="mb-4 relative">
+      <span className="text-black text-4xl absolute -top-5 -left-1 leading-none font-serif">"</span>
+      <p className="text-gray-700 mb-4 px-4 text-sm">
+        {content}
+      </p>
+      <span className="text-black text-4xl absolute -bottom-6 -right-1 leading-none font-serif">"</span>
+    </div>
+    
+    {/* Name and role */}
+    <div className="mt-auto pt-4">
+      <p className="font-bold text-black">{name}</p>
+      <p className="text-xs text-gray-500">{role}</p>
     </div>
   </motion.div>
 );
@@ -146,17 +166,69 @@ const CourseCard = ({
 
 export default function Home() {
   const [isVisible, setIsVisible] = useState(false);
+  const [currentTestimonial, setCurrentTestimonial] = useState(0);
+  
+  const testimonials = [
+    {
+      name: "Sarah Johnson",
+      role: "Software Developer",
+      content: "The web development course completely transformed my career. I went from knowing nothing about coding to landing my dream job in just 6 months.",
+      image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=387&q=80"
+    },
+    {
+      name: "Michael Chen",
+      role: "Data Analyst",
+      content: "The data science course provided me with practical skills that I use every day in my work. The instructors were exceptional and supportive throughout the entire learning process.",
+      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=387&q=80"
+    },
+    {
+      name: "Emma Williams",
+      role: "UX Designer",
+      content: "I loved how the design course combined theory with practical projects. It helped me build a strong portfolio that impressed employers and launched my career in design.",
+      image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=461&q=80"
+    },
+    {
+      name: "David Rodriguez",
+      role: "Marketing Specialist",
+      content: "The digital marketing course gave me insights and techniques that helped me triple our company's online engagement within just two months.",
+      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=387&q=80"
+    },
+    {
+      name: "Priya Sharma",
+      role: "AI Engineer",
+      content: "The machine learning specialization was exactly what I needed to transition into AI. The hands-on projects were challenging but incredibly rewarding.",
+      image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=388&q=80"
+    }
+  ];
+
+  const nextTestimonial = () => {
+    setCurrentTestimonial((prev) => 
+      prev === testimonials.length - 1 ? 0 : prev + 1
+    );
+  };
+
+  const prevTestimonial = () => {
+    setCurrentTestimonial((prev) => 
+      prev === 0 ? testimonials.length - 1 : prev - 1
+    );
+  };
 
   useEffect(() => {
     // Set timeout for making content visible after 500ms
     const timeout = setTimeout(() => setIsVisible(true), 500);
-    
+
     // Enable smooth scrolling
     document.documentElement.style.scrollBehavior = 'smooth';
+    
+    // Auto rotate testimonials
+    const testimonialInterval = setInterval(() => {
+      nextTestimonial();
+    }, 8000); // Change testimonial every 8 seconds
     
     // Clean up when component unmounts
     return () => {
       clearTimeout(timeout);
+      clearInterval(testimonialInterval);
       document.documentElement.style.scrollBehavior = '';
     };
   }, []);
@@ -401,36 +473,38 @@ export default function Home() {
       </section>
 
       {/* Testimonials */}
-      <section className="py-20">
+      <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
-          <motion.div
-            className="text-center mb-16"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <h2 className="text-4xl font-bold mb-4">What Our Students Say</h2>
-            <p className="text-xl text-gray-600">
-              Join thousands of satisfied learners worldwide
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-black mb-1">TESTIMONIALS</h2>
+            <div className="flex justify-center mb-5">
+              <div className="h-1 w-24 bg-black rounded-full"></div>
+            </div>
+            <p className="text-gray-600 max-w-2xl mx-auto text-sm">
+              Subscribe Easy Tutorials YouTube channel to watch more videos.
             </p>
-          </motion.div>
-          <div className="grid md:grid-cols-3 gap-8">
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-10 max-w-5xl mx-auto">
             <TestimonialCard
-              name="Sarah Johnson"
-              role="Software Developer"
-              content="The web development course completely transformed my career. I went from knowing nothing about coding to landing my dream job in just 6 months."
-              rating={5}
+              name="Avinash Kr"
+              role="Co-Founder at xyz"
+              content="Like this vide and ask your questions in comment section, don't forget to Subscribe Easy Tutorials YouTube channel to watch more videos of website designing, digital marketing and photoshop."
+              image="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=387&q=80"
             />
+            
             <TestimonialCard
-              name="Michael Chen"
-              role="Data Analyst"
-              content="The data science course provided me with practical skills that I use every day in my work. The instructors were exceptional and supportive."
-              rating={5}
+              name="Bharat Kunal"
+              role="Manager at xyz"
+              content="Like this vide and ask your questions in comment section, don't forget to Subscribe Easy Tutorials YouTube channel to watch more videos of website designing, digital marketing and photoshop."
+              image="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=387&q=80"
             />
+            
             <TestimonialCard
-              name="Emma Williams"
-              role="UX Designer"
-              content="I loved how the design course combined theory with practical projects. It helped me build a strong portfolio that impressed employers."
-              rating={4}
+              name="Prabhakar D"
+              role="Founder / CEO at xyz"
+              content="Like this vide and ask your questions in comment section, don't forget to Subscribe Easy Tutorials YouTube channel to watch more videos of website designing, digital marketing and photoshop."
+              image="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=388&q=80"
             />
           </div>
         </div>
