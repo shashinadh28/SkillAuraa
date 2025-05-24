@@ -25,7 +25,7 @@ export function useAuthRedirect() {
         if (!user) {
           // Allow access only to auth pages (login, register, forgot-password)
           if (
-            !pathname || (
+            pathname && (
               !pathname.startsWith('/login') &&
               !pathname.startsWith('/register') &&
               !pathname.startsWith('/forgot-password') &&
@@ -60,9 +60,9 @@ export function useAuthRedirect() {
         }
 
         // If the user is a tutor, handle status-based access (pending, rejected, approved)
-        else if (user.role === 'tutor') {
+        else if (user.role === 'tutor' && pathname) {
           // Tutor trying to access tutor dashboard
-          if (pathname && pathname.startsWith('/dashboard/tutor')) {
+          if (pathname.startsWith('/dashboard/tutor')) {
             if (user.status === 'pending') {
               alert('Your account is pending approval by admin.');
               router.push('/tutor-pending'); // Optional: Create this page
@@ -75,7 +75,7 @@ export function useAuthRedirect() {
             // If approved, allow access to tutor dashboard
           } 
           // Tutor trying to access unauthorized dashboard (student/admin)
-          else if (pathname && (pathname.startsWith('/dashboard/admin') || pathname.startsWith('/dashboard/student'))) {
+          else if (pathname.startsWith('/dashboard/admin') || pathname.startsWith('/dashboard/student')) {
             console.log("Tutor accessing unauthorized area. Redirecting to tutor dashboard...");
             router.push('/dashboard/tutor');
           }
