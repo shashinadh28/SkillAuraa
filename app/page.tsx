@@ -38,36 +38,11 @@ const scrollStyle = {
   scrollPaddingTop: '80px'
 };
 
-interface CountUpAnimationProps {
-  target: number;
-  duration?: number;
-}
-
-const CountUpAnimation = ({
-  target,
-  duration = 2000,
-}: CountUpAnimationProps) => {
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    let startTime: number;
-    const animate = (currentTime: number) => {
-      if (!startTime) startTime = currentTime;
-      const progress = (currentTime - startTime) / duration;
-
-      if (progress < 1) {
-        setCount(Math.floor(target * progress));
-        requestAnimationFrame(animate);
-      } else {
-        setCount(target);
-      }
-    };
-
-    requestAnimationFrame(animate);
-  }, [target, duration]);
-
-  return <span>{count}</span>;
-};
+const StatsCounter = ({ number }: { number: number }) => (
+  <span>
+    <CountUp end={number} duration={2} enableScrollSpy />
+  </span>
+);
 
 interface TestimonialCardProps {
   name: string;
@@ -420,7 +395,7 @@ export default function HomePage() {
               transition={{ delay: 0.2 }}
             >
               <div className="text-4xl font-bold text-white">
-                <CountUp end={1000} duration={2} />k+
+                <StatsCounter number={1000} />k+
               </div>
               <p className="text-gray-300">Active Learners</p>
             </motion.div>
@@ -431,7 +406,7 @@ export default function HomePage() {
               transition={{ delay: 0.4 }}
             >
               <div className="text-4xl font-bold text-white">
-                <CountUp end={500} duration={2} />+
+                <StatsCounter number={500} />+
               </div>
               <p className="text-gray-300">Expert Instructors</p>
             </motion.div>
@@ -442,7 +417,7 @@ export default function HomePage() {
               transition={{ delay: 0.6 }}
             >
               <div className="text-4xl font-bold text-white">
-                <CountUp end={2000} duration={2} />+
+                <StatsCounter number={2000} />+
               </div>
               <p className="text-gray-300">Online Courses</p>
             </motion.div>
@@ -453,7 +428,7 @@ export default function HomePage() {
               transition={{ delay: 0.8 }}
             >
               <div className="text-4xl font-bold text-white">
-                <CountUp end={95} duration={2} />%
+                <StatsCounter number={95} />%
               </div>
               <p className="text-gray-300">Success Rate</p>
             </motion.div>

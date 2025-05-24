@@ -80,3 +80,12 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* CountUp scroll-spy styles */
+.scroll-spy-element {
+  visibility: hidden;
+}
+
+.scroll-spy-element.is-visible {
+  visibility: visible;
+}

@@ -24,7 +24,7 @@ import {
 import { Search, ShoppingCart, User, Menu, X, ArrowRight } from 'lucide-react';
 
 export function Header() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, loading } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const categories = [
@@ -131,70 +131,74 @@ export function Header() {
 
             {/* Right Section */}
             <div className="flex items-center space-x-2">
-              {user ? (
+              {!loading && (
                 <>
-                  {user.role === 'tutor' && (
-                    <Link href="/dashboard/tutor">
+                  {user ? (
+                    <>
+                      {user.role === 'tutor' && (
+                        <Link href="/dashboard/tutor">
+                          <Button 
+                            variant="outline" 
+                            className="hidden sm:inline-flex hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all duration-200 text-sm"
+                          >
+                            Tutor Dashboard
+                          </Button>
+                        </Link>
+                      )}
+                      {user.role === 'student' && (
+                        <Link href="/dashboard/student">
+                          <Button 
+                            variant="outline" 
+                            className="hidden sm:inline-flex hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all duration-200 text-sm"
+                          >
+                            Student Dashboard
+                          </Button>
+                        </Link>
+                      )}
+                      <Link href="/cart">
+                        <Button 
+                          variant="ghost" 
+                          size="icon"
+                          className="hover:bg-slate-100 hover:text-slate-900 transition-colors duration-200"
+                        >
+                          <ShoppingCart className="h-5 w-5" />
+                        </Button>
+                      </Link>
                       <Button 
-                        variant="outline" 
-                        className="hidden sm:inline-flex hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all duration-200 text-sm"
+                        variant="ghost" 
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50 text-sm"
+                        onClick={handleSignOut}
                       >
-                        Tutor Dashboard
+                        Sign Out
                       </Button>
-                    </Link>
+                    </>
+                  ) : (
+                    <div className="flex items-center space-x-2">
+                      <Link href="/login">
+                        <div className='group relative cursor-pointer p-2 w-32 border bg-white rounded-full overflow-hidden text-black text-center font-semibold'>
+                          <span className='translate-x-1 group-hover:translate-x-12 group-hover:opacity-0 transition-all duration-300 inline-block'>
+                            Log in
+                          </span>
+                          <div className='flex gap-2 text-white z-10 items-center absolute top-0 h-full w-full justify-center translate-x-12 opacity-0 group-hover:-translate-x-1 group-hover:opacity-100 transition-all duration-300'>
+                            <span>Log in</span>
+                            <ArrowRight />
+                          </div>
+                          <div className='absolute top-[40%] left-[20%] h-2 w-2 group-hover:h-full group-hover:w-full rounded-lg bg-black scale-[1] dark:group-hover:bg-[#e7cb6e] group-hover:bg-[#263381] group-hover:scale-[1.8] transition-all duration-300 group-hover:top-[0%] group-hover:left-[0%] '></div>
+                        </div>
+                      </Link>
+                      <Link href="/signup">
+                        <div className='group relative cursor-pointer p-2 w-32 border bg-black rounded-full overflow-hidden text-white text-center font-semibold'>
+                          <span className='translate-y-0 group-hover:-translate-y-12 group-hover:opacity-0 transition-all duration-300 inline-block'>
+                            Sign up
+                          </span>
+                          <div className='flex gap-2 text-white bg-green-400 z-10 items-center absolute left-0 top-0 h-full w-full justify-center translate-y-12 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 rounded-full group-hover:rounded-none '>
+                            <span>Sign up</span>
+                          </div>
+                        </div>
+                      </Link>
+                    </div>
                   )}
-                  {user.role === 'student' && (
-                    <Link href="/dashboard/student">
-                      <Button 
-                        variant="outline" 
-                        className="hidden sm:inline-flex hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all duration-200 text-sm"
-                      >
-                        Student Dashboard
-                      </Button>
-                    </Link>
-                  )}
-                  <Link href="/cart">
-                    <Button 
-                      variant="ghost" 
-                      size="icon"
-                      className="hover:bg-slate-100 hover:text-slate-900 transition-colors duration-200"
-                    >
-                      <ShoppingCart className="h-5 w-5" />
-                    </Button>
-                  </Link>
-                  <Button 
-                    variant="ghost" 
-                    className="text-red-600 hover:text-red-700 hover:bg-red-50 text-sm"
-                    onClick={handleSignOut}
-                  >
-                    Sign Out
-                  </Button>
                 </>
-              ) : (
-                <div className="flex items-center space-x-2">
-                  <Link href="/login">
-                    <div className='group relative cursor-pointer p-2 w-32 border bg-white rounded-full overflow-hidden text-black text-center font-semibold'>
-                      <span className='translate-x-1 group-hover:translate-x-12 group-hover:opacity-0 transition-all duration-300 inline-block'>
-                        Log in
-                      </span>
-                      <div className='flex gap-2 text-white z-10 items-center absolute top-0 h-full w-full justify-center translate-x-12 opacity-0 group-hover:-translate-x-1 group-hover:opacity-100 transition-all duration-300'>
-                        <span>Log in</span>
-                        <ArrowRight />
-                      </div>
-                      <div className='absolute top-[40%] left-[20%] h-2 w-2 group-hover:h-full group-hover:w-full rounded-lg bg-black scale-[1] dark:group-hover:bg-[#e7cb6e] group-hover:bg-[#263381] group-hover:scale-[1.8] transition-all duration-300 group-hover:top-[0%] group-hover:left-[0%] '></div>
-                    </div>
-                  </Link>
-                  <Link href="/signup">
-                    <div className='group relative cursor-pointer p-2 w-32 border bg-black rounded-full overflow-hidden text-white text-center font-semibold'>
-                      <span className='translate-y-0 group-hover:-translate-y-12 group-hover:opacity-0 transition-all duration-300 inline-block'>
-                        Sign up
-                      </span>
-                      <div className='flex gap-2 text-white bg-green-400 z-10 items-center absolute left-0 top-0 h-full w-full justify-center translate-y-12 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 rounded-full group-hover:rounded-none '>
-                        <span>Sign up</span>
-                      </div>
-                    </div>
-                  </Link>
-                </div>
               )}
 
               {/* Mobile Menu Button */}
@@ -276,55 +280,56 @@ export function Header() {
                 </div>
 
                 {/* Mobile Auth Buttons */}
-                {!user && (
-                  <div className="flex flex-col space-y-2 pt-4 border-t border-slate-200">
-                    <Link href="/login" onClick={() => setIsMenuOpen(false)}>
-                      <Button variant="outline" className="w-full text-sm">
-                        Log in
-                      </Button>
-                    </Link>
-                    <Link href="/signup" onClick={() => setIsMenuOpen(false)}>
-                      <Button className="w-full bg-black hover:bg-gray-800 text-white text-sm">
-                        Sign up
-                      </Button>
-                    </Link>
-                  </div>
-                )}
-
-                {/* Mobile User Menu */}
-                {user && (
-                  <div className="space-y-2 pt-4 border-t border-slate-200">
-                    {user.role === 'tutor' && (
-                      <Link href="/dashboard/tutor" onClick={() => setIsMenuOpen(false)}>
-                        <Button variant="outline" className="w-full justify-start text-sm">
-                          Tutor Dashboard
+                {!loading && (
+                  <>
+                    {!user ? (
+                      <div className="flex flex-col space-y-2 pt-4 border-t border-slate-200">
+                        <Link href="/login" onClick={() => setIsMenuOpen(false)}>
+                          <Button variant="outline" className="w-full text-sm">
+                            Log in
+                          </Button>
+                        </Link>
+                        <Link href="/signup" onClick={() => setIsMenuOpen(false)}>
+                          <Button className="w-full bg-black hover:bg-gray-800 text-white text-sm">
+                            Sign up
+                          </Button>
+                        </Link>
+                      </div>
+                    ) : (
+                      <div className="space-y-2 pt-4 border-t border-slate-200">
+                        {user.role === 'tutor' && (
+                          <Link href="/dashboard/tutor" onClick={() => setIsMenuOpen(false)}>
+                            <Button variant="outline" className="w-full justify-start text-sm">
+                              Tutor Dashboard
+                            </Button>
+                          </Link>
+                        )}
+                        {user.role === 'student' && (
+                          <Link href="/dashboard/student" onClick={() => setIsMenuOpen(false)}>
+                            <Button variant="outline" className="w-full justify-start text-sm">
+                              Student Dashboard
+                            </Button>
+                          </Link>
+                        )}
+                        <Link href="/cart" onClick={() => setIsMenuOpen(false)}>
+                          <Button variant="ghost" className="w-full justify-start text-sm">
+                            <ShoppingCart className="h-4 w-4 mr-2" />
+                            Cart
+                          </Button>
+                        </Link>
+                        <Button 
+                          variant="ghost" 
+                          className="w-full justify-start text-red-600 text-sm"
+                          onClick={() => {
+                            handleSignOut();
+                            setIsMenuOpen(false);
+                          }}
+                        >
+                          Sign Out
                         </Button>
-                      </Link>
+                      </div>
                     )}
-                    {user.role === 'student' && (
-                      <Link href="/dashboard/student" onClick={() => setIsMenuOpen(false)}>
-                        <Button variant="outline" className="w-full justify-start text-sm">
-                          Student Dashboard
-                        </Button>
-                      </Link>
-                    )}
-                    <Link href="/cart" onClick={() => setIsMenuOpen(false)}>
-                      <Button variant="ghost" className="w-full justify-start text-sm">
-                        <ShoppingCart className="h-4 w-4 mr-2" />
-                        Cart
-                      </Button>
-                    </Link>
-                    <Button 
-                      variant="ghost" 
-                      className="w-full justify-start text-red-600 text-sm"
-                      onClick={() => {
-                        handleSignOut();
-                        setIsMenuOpen(false);
-                      }}
-                    >
-                      Sign Out
-                    </Button>
-                  </div>
+                  </>
                 )}
               </div>
             </div>
