@@ -1,15 +1,16 @@
 const { initializeApp } = require('firebase/app');
 const { getFirestore, setDoc, doc } = require('firebase/firestore');
+require('dotenv').config(); // Add this to load environment variables
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyAXUX0KyBdz5JVbOGMjsc92ICIsoZTPL6c",
-  authDomain: "moonglade-technologies.firebaseapp.com",
-  projectId: "moonglade-technologies",
-  storageBucket: "moonglade-technologies.firebasestorage.app",
-  messagingSenderId: "229705212083",
-  appId: "1:229705212083:web:ff83e89ec0be13f77b50c6",
-  measurementId: "G-5BZS6NRQL3"
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
 };
 
 // Initialize Firebase
@@ -44,4 +45,4 @@ async function addAdmin() {
 }
 
 // Run the function
-addAdmin(); 
+addAdmin();
