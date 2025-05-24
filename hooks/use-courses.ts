@@ -323,10 +323,56 @@ export function useCourses() {
     try {
       setLoading(true);
       const courseRef = doc(db, 'courses', courseId);
-      await updateDoc(courseRef, {
-        ...updates,
-        updatedAt: new Date(),
-      });
+      const courseDoc = await getDoc(courseRef);
+      
+      if (!courseDoc.exists()) {
+        throw new Error('Course not found');
+      }
+
+      // If status is being updated to 'pending', create notifications
+      if (updates.status === 'pending') {
+        const batch = writeBatch(db);
+        
+        // Update course
+        batch.update(courseRef, {
+          ...updates,
+          updatedAt: new Date(),
+        });
+
+        // Create notification for admin
+        const adminNotificationRef = doc(collection(db, 'notifications'));
+        batch.set(adminNotificationRef, {
+          userId: 'admin', // You might want to get actual admin IDs
+          type: 'course_pending',
+          title: 'New Course Pending Approval',
+          message: `Course "${courseDoc.data().title}" needs your review`,
+          courseId,
+          courseName: courseDoc.data().title,
+          read: false,
+          createdAt: new Date(),
+        });
+
+        // Create notification for tutor
+        const tutorNotificationRef = doc(collection(db, 'notifications'));
+        batch.set(tutorNotificationRef, {
+          userId: courseDoc.data().tutorId,
+          type: 'course_pending',
+          title: 'Course Submitted for Review',
+          message: `Your course "${courseDoc.data().title}" has been submitted for review`,
+          courseId,
+          courseName: courseDoc.data().title,
+          read: false,
+          createdAt: new Date(),
+        });
+
+        await batch.commit();
+      } else {
+        // Regular update without notifications
+        await updateDoc(courseRef, {
+          ...updates,
+          updatedAt: new Date(),
+        });
+      }
     } catch (err) {
       setError('Failed to update course');
       throw err;

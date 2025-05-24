@@ -56,6 +56,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { storage } from '@/lib/firebase/config';
+import { ref as storageRef, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { VideoUpload } from '@/components/VideoUpload';
+import Image from 'next/image';
 
 export default function EditCoursePage({ params }: { params: { courseId: string } }) {
   const router = useRouter();
@@ -101,10 +105,27 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSubmitDialog, setShowSubmitDialog] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [submissionStatus, setSubmissionStatus] = useState<'idle' | 'submitting' | 'submitted'>('idle');
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editThumbnail, setEditThumbnail] = useState<string | null>(null);
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   useEffect(() => {
     loadCourseData();
   }, [params.courseId]);
+
+  useEffect(() => {
+    if (course) {
+      setEditTitle(course.title);
+      setEditDescription(course.description);
+      setEditThumbnail(course.thumbnail);
+    }
+  }, [course]);
 
   const loadCourseData = async () => {
     try {
@@ -144,22 +165,74 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
     }
   };
 
+  const handleVideoUpload = async (file: File) => {
+    if (!user || user.role !== 'tutor') {
+      throw new Error('Only tutors can upload videos.');
+    }
+    if (!file) throw new Error('No file selected.');
+    if (file.size > 1024 * 1024 * 500) { // 500MB limit
+      throw new Error('File size exceeds 500MB limit.');
+    }
+    const allowedTypes = ['video/mp4', 'video/webm', 'video/ogg'];
+    if (!allowedTypes.includes(file.type)) {
+      throw new Error('Invalid file type. Only MP4, WebM, and OGG are allowed.');
+    }
+    const fileRef = storageRef(storage, `videos/${params.courseId}/${Date.now()}_${file.name}`);
+    const uploadTask = uploadBytesResumable(fileRef, file);
+    return new Promise<string>((resolve, reject) => {
+      uploadTask.on(
+        'state_changed',
+        (snapshot) => {
+          setUploadProgress(Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100));
+        },
+        (error) => {
+          setUploadError(error.message);
+          setUploadProgress(null);
+          reject(error);
+        },
+        () => {
+          getDownloadURL(uploadTask.snapshot.ref)
+            .then((url) => {
+              setUploadProgress(null);
+              resolve(url);
+            })
+            .catch((err) => {
+              setUploadError(err.message);
+              setUploadProgress(null);
+              reject(err);
+            });
+        }
+      );
+    });
+  };
+
   const handleAddContent = async () => {
     try {
-      if (!newContent.title || !newContent.content || !selectedModule) {
+      if (!newContent.title || (!newContent.content && newContent.type !== 'video') || !selectedModule) {
         toast.error('Please fill in all required fields');
         return;
       }
-
+      let contentUrl = newContent.content;
+      if (newContent.type === 'video' && newContent.videoFile) {
+        setUploadError(null);
+        setUploadProgress(0);
+        try {
+          contentUrl = await handleVideoUpload(newContent.videoFile);
+        } catch (err: any) {
+          setUploadError(err.message || 'Video upload failed');
+          toast.error(err.message || 'Video upload failed');
+          return;
+        }
+      }
       const contentData = {
         moduleId: selectedModule.id,
         title: newContent.title,
         type: newContent.type,
-        content: newContent.content,
+        content: contentUrl,
         order: selectedModule.contents?.length || 0,
+        description: newContent.description,
       };
-
-      await addContent(params.courseId, selectedModule.id, contentData, newContent.videoFile || undefined);
+      await addContent(params.courseId, selectedModule.id, contentData);
       await loadCourseData();
       setIsAddingContent(false);
       setNewContent({
@@ -168,10 +241,13 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
         type: 'text',
         content: '',
         videoFile: null,
+        description: '',
       });
       toast.success('Content added successfully');
-    } catch (error) {
-      toast.error('Failed to add content');
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to add content');
+    } finally {
+      setUploadProgress(null);
     }
   };
 
@@ -239,12 +315,12 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
 
   const handleSubmitForApproval = async () => {
     try {
+      setSubmissionStatus('submitting');
       setIsSubmitting(true);
       
       // Check if the course has at least one module
       if (!modules || modules.length === 0) {
         toast.error('You must add at least one module before submitting for approval');
-        setIsSubmitting(false);
         return;
       }
       
@@ -252,7 +328,6 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
       const emptyModules = modules.filter(module => !module.contents || module.contents.length === 0);
       if (emptyModules.length > 0) {
         toast.error(`Module "${emptyModules[0].title}" has no content. All modules must have content.`);
-        setIsSubmitting(false);
         return;
       }
       
@@ -265,14 +340,60 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
         modules: modules
       });
       
+      setSubmissionStatus('submitted');
       toast.success('Course submitted for approval. You will be notified once it is reviewed.');
+      
+      // Show success dialog for 2 seconds before redirecting
+      setTimeout(() => {
       router.push('/dashboard/tutor/courses');
+      }, 2000);
     } catch (error) {
       console.error('Error submitting course for approval:', error);
       toast.error('Failed to submit course for approval');
+      setSubmissionStatus('idle');
     } finally {
       setIsSubmitting(false);
       setShowSubmitDialog(false);
+    }
+  };
+
+  const handleThumbnailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files?.[0]) {
+      const file = e.target.files[0];
+      setThumbnailFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setEditThumbnail(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSaveEdit = async () => {
+    setSavingEdit(true);
+    let thumbnailUrl = editThumbnail || '';
+    try {
+      if (thumbnailFile) {
+        // Upload new thumbnail to Firebase Storage
+        const fileRef = storageRef(storage, `thumbnails/${params.courseId}/${Date.now()}_${thumbnailFile.name}`);
+        const uploadTask = uploadBytesResumable(fileRef, thumbnailFile);
+        await new Promise<void>((resolve, reject) => {
+          uploadTask.on('state_changed', undefined, reject, () => resolve());
+        });
+        thumbnailUrl = await getDownloadURL(uploadTask.snapshot.ref);
+      }
+      await updateCourse(params.courseId, {
+        title: editTitle,
+        description: editDescription,
+        thumbnail: thumbnailUrl,
+      });
+      toast.success('Course details updated!');
+      setEditDialogOpen(false);
+      await loadCourseData();
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to update course details');
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -289,14 +410,24 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
             Back to Courses
           </Button>
           
+          {course?.status === 'pending' ? (
+            <div className="flex items-center space-x-2 bg-yellow-100 px-4 py-2 rounded-md">
+              <span className="text-yellow-800">Under Review</span>
+              <span className="text-yellow-600 text-sm">You'll be notified when approved</span>
+            </div>
+          ) : course?.status === 'approved' ? (
+            <div className="flex items-center space-x-2 bg-green-100 px-4 py-2 rounded-md">
+              <span className="text-green-800">Approved</span>
+            </div>
+          ) : (
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button 
-                disabled={loading || !course || course.status === 'pending' || course.status === 'approved'}
+                  disabled={loading || !course || submissionStatus !== 'idle'}
               >
-                {course?.status === 'pending' && 'Under Review'}
-                {course?.status === 'approved' && 'Approved'}
-                {(course?.status === 'draft' || !course?.status) && 'Submit for Approval'}
+                  {submissionStatus === 'submitting' ? 'Submitting...' : 
+                   submissionStatus === 'submitted' ? 'Submitted!' : 
+                   'Submit for Approval'}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
@@ -311,17 +442,69 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction 
                   onClick={handleSubmitForApproval}
-                  disabled={isSubmitting}
+                    disabled={submissionStatus !== 'idle'}
                 >
-                  {isSubmitting ? 'Submitting...' : 'Submit'}
+                    {submissionStatus === 'submitting' ? 'Submitting...' : 'Submit'}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
+          )}
         </div>
       </div>
 
       <div className="p-6 space-y-6">
+        <div className="bg-white rounded-lg shadow p-6 mb-8 flex flex-col md:flex-row gap-8 items-center">
+          <div className="w-full md:w-1/4 flex-shrink-0 flex flex-col items-center">
+            {course.thumbnail && (
+              <Image
+                src={editThumbnail || course.thumbnail}
+                alt="Course Thumbnail"
+                width={320}
+                height={180}
+                className="rounded-lg object-cover w-full h-40"
+              />
+            )}
+          </div>
+          <div className="flex-1 w-full">
+            <h2 className="text-2xl font-bold mb-2">{course.title}</h2>
+            <p className="text-muted-foreground mb-2 line-clamp-3">{course.description}</p>
+            <div className="flex gap-2">
+              <Button onClick={() => setEditDialogOpen(true)} variant="outline" size="sm" disabled={course.status === 'pending'}>
+                <Pencil className="w-4 h-4 mr-1" /> Edit Details
+              </Button>
+            </div>
+          </div>
+        </div>
+        <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Edit Course Details</DialogTitle>
+              <DialogDescription>Update the course title, description, or thumbnail.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Title</label>
+                <Input value={editTitle} onChange={e => setEditTitle(e.target.value)} placeholder="Course Title" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Description</label>
+                <Textarea value={editDescription} onChange={e => setEditDescription(e.target.value)} placeholder="Course Description" className="h-24" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Thumbnail</label>
+                <Input type="file" accept="image/*" onChange={handleThumbnailChange} />
+                {editThumbnail && (
+                  <img src={editThumbnail} alt="Preview" className="mt-2 rounded-lg w-full h-32 object-cover" />
+                )}
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 mt-4">
+              <Button variant="outline" onClick={() => setEditDialogOpen(false)} disabled={savingEdit}>Cancel</Button>
+              <Button onClick={handleSaveEdit} disabled={savingEdit}>Save Changes</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-bold">{course.title}</h1>
@@ -444,23 +627,20 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
                             )}
                             {newContent.type === 'video' && (
                               <div className="space-y-4">
-                                <div>
-                                  <label className="block text-sm font-medium mb-1">Video File</label>
-                                  <Input
-                                    type="file"
-                                    accept="video/*"
-                                    onChange={(e) => {
-                                      const file = e.target.files?.[0];
-                                      if (file) {
+                                <VideoUpload
+                                  courseId={params.courseId}
+                                  onUploadComplete={(url) => {
                                         setNewContent({
                                           ...newContent,
-                                          videoFile: file,
-                                          content: file.name
-                                        });
-                                      }
-                                    }}
-                                  />
-                                </div>
+                                      content: url
+                                    });
+                                    setUploadError(null);
+                                  }}
+                                  onUploadError={(error) => {
+                                    setUploadError(error);
+                                    toast.error(error);
+                                  }}
+                                />
                                 <div>
                                   <label className="block text-sm font-medium mb-1">Description (Optional)</label>
                                   <Textarea
