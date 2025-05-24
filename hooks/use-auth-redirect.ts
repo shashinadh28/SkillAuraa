@@ -25,10 +25,12 @@ export function useAuthRedirect() {
         if (!user) {
           // Allow access only to auth pages (login, register, forgot-password)
           if (
-            !pathname?.startsWith('/login') &&
-            !pathname?.startsWith('/register') &&
-            !pathname?.startsWith('/forgot-password') &&
-            !pathname?.startsWith('/admin-login')
+            !pathname || (
+              !pathname.startsWith('/login') &&
+              !pathname.startsWith('/register') &&
+              !pathname.startsWith('/forgot-password') &&
+              !pathname.startsWith('/admin-login')
+            )
           ) {
             console.log("User not authenticated. Redirecting to login...");
             router.push('/login');
@@ -36,7 +38,7 @@ export function useAuthRedirect() {
         }
 
         // If user is logged in but visiting /login or /register, redirect to their dashboard
-        else if (pathname === '/login' || pathname === '/register') {
+        else if (pathname && (pathname === '/login' || pathname === '/register')) {
           let dashboardPath;
           if (user.role === 'admin') dashboardPath = '/dashboard/admin';
           else if (user.role === 'tutor') dashboardPath = '/dashboard/tutor';
@@ -47,7 +49,7 @@ export function useAuthRedirect() {
         }
 
         // If user lands on generic /dashboard, redirect them to their role-based dashboard
-        else if (pathname === '/dashboard') {
+        else if (pathname && pathname === '/dashboard') {
           let dashboardPath;
           if (user.role === 'admin') dashboardPath = '/dashboard/admin';
           else if (user.role === 'tutor') dashboardPath = '/dashboard/tutor';
@@ -60,7 +62,7 @@ export function useAuthRedirect() {
         // If the user is a tutor, handle status-based access (pending, rejected, approved)
         else if (user.role === 'tutor') {
           // Tutor trying to access tutor dashboard
-          if (pathname.startsWith('/dashboard/tutor')) {
+          if (pathname && pathname.startsWith('/dashboard/tutor')) {
             if (user.status === 'pending') {
               alert('Your account is pending approval by admin.');
               router.push('/tutor-pending'); // Optional: Create this page
@@ -73,22 +75,28 @@ export function useAuthRedirect() {
             // If approved, allow access to tutor dashboard
           } 
           // Tutor trying to access unauthorized dashboard (student/admin)
-          else if (pathname.startsWith('/dashboard/admin') || pathname.startsWith('/dashboard/student')) {
+          else if (pathname && (pathname.startsWith('/dashboard/admin') || pathname.startsWith('/dashboard/student'))) {
             console.log("Tutor accessing unauthorized area. Redirecting to tutor dashboard...");
             router.push('/dashboard/tutor');
           }
         }
 
         // If student tries to access tutor or admin area, block it
-        else if (user.role === 'student' &&
-          (pathname.startsWith('/dashboard/tutor') || pathname.startsWith('/dashboard/admin'))) {
+        else if (
+          user.role === 'student' &&
+          pathname &&
+          (pathname.startsWith('/dashboard/tutor') || pathname.startsWith('/dashboard/admin'))
+        ) {
           console.log("Student accessing unauthorized area. Redirecting to student dashboard...");
           router.push('/dashboard/student');
         }
 
         // If admin tries to access student or tutor area, block it
-        else if (user.role === 'admin' &&
-          (pathname.startsWith('/dashboard/student') || pathname.startsWith('/dashboard/tutor'))) {
+        else if (
+          user.role === 'admin' &&
+          pathname &&
+          (pathname.startsWith('/dashboard/student') || pathname.startsWith('/dashboard/tutor'))
+        ) {
           console.log("Admin accessing student/tutor area. Redirecting to admin dashboard...");
           router.push('/dashboard/admin');
         }
