@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/use-auth';
-import { useNotifications, Notification } from '@/hooks/use-notifications';
+import { useNotifications } from '@/hooks/use-notifications';
+import { Notification } from '@/types/notification';
 import { Bell, X, Check, AlertTriangle, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,7 +16,7 @@ import { formatDistanceToNow } from 'date-fns';
 
 export function NotificationBell() {
   const { user } = useAuth();
-  const { getUserNotifications, markNotificationAsRead } = useNotifications();
+  const { getNotifications, markAsRead } = useNotifications();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -31,7 +32,7 @@ export function NotificationBell() {
     
     try {
       setLoading(true);
-      const data = await getUserNotifications(user.id);
+      const data = await getNotifications(user.id);
       setNotifications(data);
     } catch (error) {
       console.error('Failed to fetch notifications:', error);
@@ -42,7 +43,7 @@ export function NotificationBell() {
 
   const handleMarkAsRead = async (notificationId: string) => {
     try {
-      await markNotificationAsRead(notificationId);
+      await markAsRead(notificationId);
       setNotifications(notifications.map(notification => 
         notification.id === notificationId 
           ? { ...notification, read: true } 
