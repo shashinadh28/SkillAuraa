@@ -54,41 +54,45 @@ export function Header() {
     <>
       <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur-sm shadow-sm">
         <div className="container mx-auto px-4">
-          <div className="flex h-12 items-center justify-between">
+          <div className="flex h-20 items-center justify-between">
             {/* Logo */}
             <div className="flex-shrink-0">
               <Link 
                 href="/" 
-                className="text-lg font-bold text-slate-900 hover:text-blue-600 transition-colors duration-200"
+                className="text-xl font-bold text-slate-900 hover:text-blue-600 transition-colors duration-200"
               >
                 MoonGlade
               </Link>
             </div>
 
             {/* Main Navigation */}
-            <div className="hidden lg:flex items-center space-x-12 ml-16">
-              <Link href="/" className="text-sm text-slate-700 hover:text-slate-900 font-medium">
+            <div className="hidden lg:flex items-center space-x-14 ml-16">
+              <Link 
+                href="/" 
+                className="text-[15px] text-slate-700 hover:text-blue-600 font-medium relative group py-7"
+              >
                 Home
+                <span className="absolute bottom-5 left-0 w-full h-0.5 bg-blue-600 transform scale-x-0 transition-transform duration-200 group-hover:scale-x-100"></span>
               </Link>
               
               <NavigationMenu>
                 <NavigationMenuList>
                   <NavigationMenuItem>
-                    <NavigationMenuTrigger className="text-slate-700 hover:text-slate-900 font-medium text-sm h-8 px-2">
+                    <NavigationMenuTrigger className="text-slate-700 hover:text-blue-600 font-medium text-[15px] h-12 px-4">
                       Categories
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
-                      <div className="grid gap-3 p-4 w-[500px] grid-cols-2">
+                      <div className="grid gap-4 p-6 w-[600px] grid-cols-2 bg-white rounded-xl shadow-lg border border-slate-100">
                         {categories.map((category) => (
-                          <div key={category.title} className="space-y-2">
-                            <h4 className="font-semibold leading-none text-slate-900">{category.title}</h4>
-                            <ul className="text-sm space-y-1">
+                          <div key={category.title} className="space-y-3">
+                            <h4 className="font-semibold leading-none text-slate-900 text-[15px]">{category.title}</h4>
+                            <ul className="space-y-2">
                               {category.subcategories.map((sub) => (
                                 <li key={sub}>
                                   <NavigationMenuLink asChild>
                                     <Link
                                       href={`/courses?category=${sub.toLowerCase().replace(/\s+/g, "-")}`}
-                                      className="block p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors duration-150"
+                                      className="block p-2.5 text-[14px] text-slate-600 hover:text-blue-600 hover:bg-blue-50/50 rounded-md transition-all duration-150"
                                     >
                                       {sub}
                                     </Link>
@@ -104,33 +108,45 @@ export function Header() {
                 </NavigationMenuList>
               </NavigationMenu>
 
-              <Link href="/courses" className="text-sm text-slate-700 hover:text-slate-900 font-medium">
+              <Link 
+                href="/courses" 
+                className="text-[15px] text-slate-700 hover:text-blue-600 font-medium relative group py-7"
+              >
                 All Courses
+                <span className="absolute bottom-5 left-0 w-full h-0.5 bg-blue-600 transform scale-x-0 transition-transform duration-200 group-hover:scale-x-100"></span>
               </Link>
-              
-              <Link href="/become-instructor" className="text-sm text-slate-700 hover:text-slate-900 font-medium">
+
+              <Link 
+                href="/become-instructor" 
+                className="text-[15px] text-slate-700 hover:text-blue-600 font-medium relative group py-7"
+              >
                 Become an Instructor
+                <span className="absolute bottom-5 left-0 w-full h-0.5 bg-blue-600 transform scale-x-0 transition-transform duration-200 group-hover:scale-x-100"></span>
               </Link>
-              
-              <Link href="/contact" className="text-sm text-slate-700 hover:text-slate-900 font-medium">
+
+              <Link 
+                href="/contact" 
+                className="text-[15px] text-slate-700 hover:text-blue-600 font-medium relative group py-7"
+              >
                 Contact
+                <span className="absolute bottom-5 left-0 w-full h-0.5 bg-blue-600 transform scale-x-0 transition-transform duration-200 group-hover:scale-x-100"></span>
               </Link>
             </div>
 
             {/* Search Bar */}
-            <div className="hidden md:flex flex-1 mx-6 max-w-md lg:max-w-xl">
+            <div className="hidden md:flex flex-1 mx-8 max-w-md lg:max-w-xl">
               <div className="relative w-full">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <Input
                   type="search"
                   placeholder="Search for anything"
-                  className="w-full h-8 pl-10 pr-4 text-sm border-slate-200 focus:border-blue-500 focus:ring-blue-500"
+                  className="w-full h-11 pl-12 pr-4 text-[15px] border-slate-200 focus:border-blue-500 focus:ring-blue-500 rounded-xl"
                 />
               </div>
             </div>
 
             {/* Right Section */}
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-3">
               {!loading && (
                 <>
                   {user ? (
@@ -139,7 +155,7 @@ export function Header() {
                         <Link href="/dashboard/tutor">
                           <Button 
                             variant="outline" 
-                            className="hidden sm:inline-flex hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all duration-200 text-sm"
+                            className="hidden sm:inline-flex h-11 px-6 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all duration-200 text-[15px]"
                           >
                             Tutor Dashboard
                           </Button>
@@ -149,7 +165,7 @@ export function Header() {
                         <Link href="/dashboard/student">
                           <Button 
                             variant="outline" 
-                            className="hidden sm:inline-flex hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all duration-200 text-sm"
+                            className="hidden sm:inline-flex h-11 px-6 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all duration-200 text-[15px]"
                           >
                             Student Dashboard
                           </Button>
@@ -159,14 +175,14 @@ export function Header() {
                         <Button 
                           variant="ghost" 
                           size="icon"
-                          className="hover:bg-slate-100 hover:text-slate-900 transition-colors duration-200"
+                          className="h-11 w-11 hover:bg-slate-100 hover:text-slate-900 transition-colors duration-200"
                         >
                           <ShoppingCart className="h-5 w-5" />
                         </Button>
                       </Link>
                       <Button 
                         variant="ghost" 
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50 text-sm"
+                        className="h-11 px-6 text-red-600 hover:text-red-700 hover:bg-red-50 text-[15px]"
                         onClick={handleSignOut}
                       >
                         Sign Out
