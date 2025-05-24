@@ -67,7 +67,8 @@ export default function AdminLoginPage() {
         if (user.password === data.password) {
           authenticated = true;
           userId = doc.id;
-          userData = user;
+          let userData: null = null;
+
         }
       });
       
