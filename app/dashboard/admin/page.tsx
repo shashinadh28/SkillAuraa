@@ -19,9 +19,23 @@ import {
   CheckSquare,
   Bell,
   User,
-  Shield
+  Shield,
+  TrendingUp,
+  Award,
+  Activity,
+  AlertTriangle,
+  Settings,
+  Eye,
+  Crown,
+  Target,
+  Globe,
+  Zap
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 
 export default function AdminDashboard() {
@@ -32,6 +46,9 @@ export default function AdminDashboard() {
     totalTutors: 0,
     totalCourses: 0,
     totalRevenue: 0,
+    pendingApprovals: 0,
+    activeUsers: 0,
+    courseCompletionRate: 0,
   });
   const [loading, setLoading] = useState(true);
 
@@ -46,6 +63,9 @@ export default function AdminDashboard() {
           totalTutors: 50,
           totalCourses: 75,
           totalRevenue: 25000,
+          pendingApprovals: 12,
+          activeUsers: 850,
+          courseCompletionRate: 68,
         });
       } catch (error) {
         console.error('Error fetching admin stats:', error);
@@ -60,87 +80,285 @@ export default function AdminDashboard() {
   }, [user]);
 
   if (loading) {
-    return <div>Loading dashboard data...</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading admin dashboard...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-        <p className="text-muted-foreground">
-          Manage platform users, courses, and settings
-        </p>
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50/30">
+      <div className="p-6 space-y-8">
+        {/* Header Section */}
+        <motion.div 
+          className="bg-gradient-to-r from-indigo-500/10 via-purple-50 to-pink-50 rounded-3xl p-8 border border-indigo-200/50"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center space-x-6">
+              <Avatar className="h-20 w-20 border-4 border-white shadow-lg">
+                <AvatarImage src={user?.avatar || `https://avatar.vercel.sh/${user?.name}`} />
+                <AvatarFallback className="text-xl font-bold bg-indigo-100 text-indigo-700">
+                  {user?.name?.charAt(0)}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h1 className="text-4xl font-bold text-foreground mb-2 flex items-center">
+                  <Crown className="w-8 h-8 mr-3 text-indigo-600" />
+                  Admin Dashboard
+                </h1>
+                <p className="text-lg text-muted-foreground flex items-center">
+                  <Shield className="w-5 h-5 mr-2 text-indigo-600" />
+                  Manage platform users, courses, and settings
+                </p>
+              </div>
+            </div>
+            <div className="mt-6 lg:mt-0 flex flex-col sm:flex-row gap-3">
+              <Button size="lg" asChild className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-700 hover:to-purple-700">
+                <Link href="/dashboard/admin/settings">
+                  <Settings className="mr-2 h-5 w-5" /> 
+                  Platform Settings
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" className="border-indigo-200 text-indigo-600 hover:bg-indigo-50">
+                <BarChart2 className="mr-2 h-5 w-5" />
+                Analytics
+              </Button>
+            </div>
+          </div>
+        </motion.div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <StatsCard
-          title="Total Users"
-          value={stats.totalUsers}
-          description="Registered accounts"
-          icon={<Users className="h-4 w-4 text-primary" />}
-        />
-        <StatsCard
-          title="Students"
-          value={stats.totalStudents}
-          description="Learning on platform"
-          icon={<GraduationCap className="h-4 w-4 text-primary" />}
-        />
-        <StatsCard
-          title="Tutors"
-          value={stats.totalTutors}
-          description="Teaching on platform"
-          icon={<UserCog className="h-4 w-4 text-primary" />}
-        />
-        <StatsCard
-          title="Revenue"
-          value={`₹${stats.totalRevenue.toLocaleString()}`}
-          description="Total platform earnings"
-          icon={<DollarSign className="h-4 w-4 text-primary" />}
-        />
-      </div>
+        {/* Alert Section */}
+        {stats.pendingApprovals > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+          >
+            <Card className="border-orange-200 bg-orange-50">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <AlertTriangle className="w-5 h-5 text-orange-600" />
+                    <div>
+                      <p className="font-medium text-orange-900">
+                        {stats.pendingApprovals} items require your attention
+                      </p>
+                      <p className="text-sm text-orange-700">
+                        Tutor applications and course approvals pending
+                      </p>
+                    </div>
+                  </div>
+                  <Button size="sm" asChild>
+                    <Link href="/dashboard/admin/approvals">
+                      Review Now
+                    </Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
 
-      <h2 className="text-xl font-bold mt-8 mb-4">Administrative Tools</h2>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <QuickActionCard
-          title="Manage Tutors"
-          description="Approve new tutors and manage existing ones"
-          icon={<UserCog className="h-5 w-5" />}
-          href="/dashboard/admin/tutors"
-        />
-        <QuickActionCard
-          title="Tutor Performance"
-          description="Monitor tutor ratings, enrollments, and completion rates"
-          icon={<BarChart2 className="h-5 w-5" />}
-          href="/dashboard/admin/tutors/performance"
-        />
-        <QuickActionCard
-          title="Course Approval"
-          description="Review and approve courses before they go live"
-          icon={<CheckSquare className="h-5 w-5" />}
-          href="/dashboard/admin/courses/approval"
-        />
-      </div>
+        {/* Enhanced Stats Cards */}
+        <motion.div 
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+        >
+          <StatsCard
+            title="Total Users"
+            value={stats.totalUsers}
+            description="Registered accounts"
+            icon={<Users className="h-6 w-6" />}
+            color="blue"
+            trend="+15%"
+            metric="vs last month"
+          />
+          <StatsCard
+            title="Active Users"
+            value={stats.activeUsers}
+            description="Active this month"
+            icon={<Activity className="h-6 w-6" />}
+            color="green"
+            trend="+8%"
+            metric="engagement up"
+          />
+          <StatsCard
+            title="Total Revenue"
+            value={`₹${stats.totalRevenue.toLocaleString()}`}
+            description="Platform earnings"
+            icon={<DollarSign className="h-6 w-6" />}
+            color="yellow"
+            trend="+22%"
+            metric="revenue growth"
+          />
+          <StatsCard
+            title="Completion Rate"
+            value={`${stats.courseCompletionRate}%`}
+            description="Course completion"
+            icon={<Award className="h-6 w-6" />}
+            color="purple"
+            trend="+5%"
+            metric="improved learning"
+          />
+        </motion.div>
 
-      <h2 className="text-xl font-bold mt-8 mb-4">Platform Management</h2>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <QuickActionCard
-          title="Announcements"
-          description="Send platform-wide or targeted notifications"
-          icon={<Bell className="h-5 w-5" />}
-          href="/dashboard/admin/announcements"
-        />
-        <QuickActionCard
-          title="User Management"
-          description="Manage all users, reset passwords, and check activity"
-          icon={<User className="h-5 w-5" />}
-          href="/dashboard/admin/users"
-        />
-        <QuickActionCard
-          title="Content Moderation"
-          description="Monitor and moderate discussions, reviews, and comments"
-          icon={<Shield className="h-5 w-5" />}
-          href="/dashboard/admin/moderation"
-        />
+        {/* Platform Overview */}
+        <motion.div 
+          className="grid grid-cols-1 md:grid-cols-3 gap-6"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3 }}
+        >
+          <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <GraduationCap className="w-8 h-8 text-blue-600" />
+                <Badge className="bg-blue-600 text-white">Active</Badge>
+              </div>
+              <h3 className="text-2xl font-bold text-blue-900 mb-1">{stats.totalStudents}</h3>
+              <p className="text-blue-700 text-sm mb-3">Students Learning</p>
+              <Progress value={85} className="h-2 bg-blue-200" />
+              <p className="text-xs text-blue-600 mt-2">85% engagement rate</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <UserCog className="w-8 h-8 text-purple-600" />
+                <Badge className="bg-purple-600 text-white">Teaching</Badge>
+              </div>
+              <h3 className="text-2xl font-bold text-purple-900 mb-1">{stats.totalTutors}</h3>
+              <p className="text-purple-700 text-sm mb-3">Expert Tutors</p>
+              <Progress value={92} className="h-2 bg-purple-200" />
+              <p className="text-xs text-purple-600 mt-2">92% approval rate</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <BookOpen className="w-8 h-8 text-green-600" />
+                <Badge className="bg-green-600 text-white">Live</Badge>
+              </div>
+              <h3 className="text-2xl font-bold text-green-900 mb-1">{stats.totalCourses}</h3>
+              <p className="text-green-700 text-sm mb-3">Published Courses</p>
+              <Progress value={78} className="h-2 bg-green-200" />
+              <p className="text-xs text-green-600 mt-2">78% quality score</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Administrative Tools */}
+        <motion.div 
+          className="space-y-6"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold text-foreground flex items-center">
+              <Target className="w-6 h-6 mr-2 text-indigo-600" />
+              Administrative Tools
+            </h2>
+            <Button variant="ghost" size="sm" className="text-indigo-600">
+              <Eye className="w-4 h-4 mr-2" />
+              View All
+            </Button>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <QuickActionCard
+              title="Manage Tutors"
+              description="Approve new tutors and manage existing ones"
+              icon={<UserCog className="h-6 w-6" />}
+              href="/dashboard/admin/tutors"
+              color="blue"
+              priority="high"
+            />
+            <QuickActionCard
+              title="Course Approval"
+              description="Review and approve courses before they go live"
+              icon={<CheckSquare className="h-6 w-6" />}
+              href="/dashboard/admin/courses/approval"
+              color="green"
+              priority="high"
+              badge={stats.pendingApprovals.toString()}
+            />
+            <QuickActionCard
+              title="User Management"
+              description="Manage all users, reset passwords, and check activity"
+              icon={<User className="h-6 w-6" />}
+              href="/dashboard/admin/users"
+              color="purple"
+              priority="medium"
+            />
+            <QuickActionCard
+              title="Analytics & Reports"
+              description="Monitor platform performance and generate reports"
+              icon={<BarChart2 className="h-6 w-6" />}
+              href="/dashboard/admin/analytics"
+              color="yellow"
+              priority="medium"
+            />
+            <QuickActionCard
+              title="Announcements"
+              description="Send platform-wide or targeted notifications"
+              icon={<Bell className="h-6 w-6" />}
+              href="/dashboard/admin/announcements"
+              color="orange"
+              priority="low"
+            />
+            <QuickActionCard
+              title="Content Moderation"
+              description="Monitor and moderate discussions, reviews, and comments"
+              icon={<Shield className="h-6 w-6" />}
+              href="/dashboard/admin/moderation"
+              color="red"
+              priority="low"
+            />
+          </div>
+        </motion.div>
+
+        {/* Platform Health */}
+        <motion.div 
+          className="bg-card rounded-2xl border border-border/50 shadow-sm p-6"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.5 }}
+        >
+          <h3 className="text-xl font-bold mb-4 flex items-center">
+            <Globe className="w-5 h-5 mr-2 text-indigo-600" />
+            Platform Health
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-600">99.9%</div>
+              <div className="text-sm text-muted-foreground">Uptime</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-blue-600">1.2s</div>
+              <div className="text-sm text-muted-foreground">Avg Load Time</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-purple-600">4.8/5</div>
+              <div className="text-sm text-muted-foreground">User Rating</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-orange-600">24/7</div>
+              <div className="text-sm text-muted-foreground">Support</div>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </div>
   );
@@ -150,26 +368,63 @@ function StatsCard({
   title, 
   value, 
   description, 
-  icon 
+  icon,
+  color,
+  trend,
+  metric
 }: { 
   title: string;
   value: string | number;
   description: string;
   icon: React.ReactNode;
+  color: 'blue' | 'green' | 'yellow' | 'purple';
+  trend?: string;
+  metric?: string;
 }) {
+  const colorClasses = {
+    blue: 'from-blue-50 to-blue-100 border-blue-200 text-blue-600 bg-blue-200',
+    green: 'from-green-50 to-green-100 border-green-200 text-green-600 bg-green-200',
+    yellow: 'from-yellow-50 to-yellow-100 border-yellow-200 text-yellow-600 bg-yellow-200',
+    purple: 'from-purple-50 to-purple-100 border-purple-200 text-purple-600 bg-purple-200'
+  };
+
+  const textColors = {
+    blue: 'text-blue-900',
+    green: 'text-green-900',
+    yellow: 'text-yellow-900',
+    purple: 'text-purple-900'
+  };
+
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">
-          {title}
-        </CardTitle>
-        {icon}
-      </CardHeader>
-      <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
-        <p className="text-xs text-muted-foreground">
-          {description}
-        </p>
+    <Card className={`bg-gradient-to-br ${colorClasses[color]} hover:shadow-lg transition-all duration-300`}>
+      <CardContent className="p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div className={`${colorClasses[color].split(' ').pop()} p-3 rounded-xl`}>
+            {icon}
+          </div>
+          {trend && (
+            <Badge variant="outline" className={`${colorClasses[color].split(' ')[2]} border-current`}>
+              <TrendingUp className="w-3 h-3 mr-1" />
+              {trend}
+            </Badge>
+          )}
+        </div>
+        <div>
+          <p className={`${colorClasses[color].split(' ')[2]} font-medium text-sm uppercase tracking-wide`}>
+            {title}
+          </p>
+          <p className={`text-3xl font-bold ${textColors[color]} mb-1`}>
+            {value}
+          </p>
+          <p className={`${colorClasses[color].split(' ')[2]} text-sm mb-1`}>
+            {description}
+          </p>
+          {metric && (
+            <p className={`text-xs ${colorClasses[color].split(' ')[2]} opacity-80`}>
+              {metric}
+            </p>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
@@ -180,32 +435,63 @@ function QuickActionCard({
   description, 
   icon,
   href,
-  disabled = false
+  disabled = false,
+  color,
+  priority,
+  badge
 }: { 
   title: string;
   description: string;
   icon: React.ReactNode;
   href: string;
   disabled?: boolean;
+  color: 'blue' | 'green' | 'purple' | 'yellow' | 'orange' | 'red';
+  priority: 'high' | 'medium' | 'low';
+  badge?: string;
 }) {
+  const colorClasses = {
+    blue: 'border-blue-200 hover:bg-blue-50 text-blue-600',
+    green: 'border-green-200 hover:bg-green-50 text-green-600',
+    purple: 'border-purple-200 hover:bg-purple-50 text-purple-600',
+    yellow: 'border-yellow-200 hover:bg-yellow-50 text-yellow-600',
+    orange: 'border-orange-200 hover:bg-orange-50 text-orange-600',
+    red: 'border-red-200 hover:bg-red-50 text-red-600'
+  };
+
+  const priorityColors = {
+    high: 'bg-red-500',
+    medium: 'bg-yellow-500',
+    low: 'bg-green-500'
+  };
+
   return (
-    <Card className={disabled ? "opacity-60" : ""}>
-      <CardHeader className="flex flex-row items-center gap-3">
-        {icon}
-        <div>
-          <CardTitle className="text-lg">{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
-          {disabled && <p className="text-xs text-amber-600 mt-1">Coming soon</p>}
+    <Card className={`${disabled ? "opacity-60" : ""} ${colorClasses[color]} transition-all duration-300 hover:shadow-md relative overflow-hidden group`}>
+      {!disabled && (
+        <>
+          <div className={`absolute top-0 left-0 w-1 h-full ${priorityColors[priority]}`} />
+          {badge && (
+            <Badge className="absolute top-3 right-3 bg-red-500 text-white">
+              {badge}
+            </Badge>
+          )}
+        </>
+      )}
+      <CardHeader className="flex flex-row items-start gap-4 space-y-0 pb-4">
+        <div className={`p-2 rounded-lg ${colorClasses[color].split(' ')[1]} ${colorClasses[color].split(' ')[2]}`}>
+          {icon}
+        </div>
+        <div className="flex-1">
+          <CardTitle className="text-lg font-semibold mb-2">{title}</CardTitle>
+          <CardDescription className="text-sm">{description}</CardDescription>
+          {disabled && <p className="text-xs text-amber-600 mt-2">Coming soon</p>}
         </div>
       </CardHeader>
-      <CardContent>
-        {disabled ? (
-          <Button className="w-full" disabled>
-            Go to {title}
-          </Button>
-        ) : (
-          <Button asChild className="w-full">
-            <Link href={href}>Go to {title}</Link>
+      <CardContent className="pt-0">
+        {!disabled && (
+          <Button asChild size="sm" variant="ghost" className={`${colorClasses[color].split(' ')[2]} hover:${colorClasses[color].split(' ')[1]} group-hover:translate-x-1 transition-transform`}>
+            <Link href={href}>
+              Access Tool <Zap className="w-4 h-4 ml-2" />
+            </Link>
           </Button>
         )}
       </CardContent>

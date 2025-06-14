@@ -8,6 +8,7 @@ export interface User {
   email: string;
   role: UserRole;
   skills?: string[];
+  avatar?: string;
   createdAt: Date;
   updatedAt: Date;
 }
