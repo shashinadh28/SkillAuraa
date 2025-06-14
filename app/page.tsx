@@ -349,7 +349,152 @@ const CategoryCard = ({ icon, title, courses, color }: { icon: React.ReactNode, 
 
 export default function HomePage() {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
-  const [courses, setCourses] = useState<Course[]>([]);
+  const [courses, setCourses] = useState<Course[]>([
+    {
+      id: "1",
+      title: "Complete React Developer Course",
+      description: "Learn React from scratch and build amazing web applications",
+      thumbnail: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=400",
+      price: 2999,
+      rating: 4.8,
+      enrolledStudents: 15420,
+      level: "beginner",
+      category: "Programming",
+      duration: 2400,
+      tutorId: "instructor1",
+      status: "published",
+      modules: [],
+      certificateUrl: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    },
+    {
+      id: "2", 
+      title: "Advanced JavaScript Masterclass",
+      description: "Master modern JavaScript concepts and ES6+ features",
+      thumbnail: "https://images.unsplash.com/photo-1627398242454-45a1465c2479?w=400",
+      price: 3499,
+      rating: 4.9,
+      enrolledStudents: 12350,
+      level: "advanced",
+      category: "Programming",
+      duration: 1800,
+      tutorId: "instructor2",
+      status: "published",
+      modules: [],
+      certificateUrl: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    },
+    {
+      id: "3",
+      title: "UI/UX Design Fundamentals",
+      description: "Learn the principles of user interface and experience design",
+      thumbnail: "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=400",
+      price: 2499,
+      rating: 4.7,
+      enrolledStudents: 8940,
+      level: "beginner",
+      category: "Design",
+      duration: 1500,
+      tutorId: "instructor3",
+      status: "published",
+      modules: [],
+      certificateUrl: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    },
+    {
+      id: "4",
+      title: "Digital Marketing Strategy",
+      description: "Comprehensive digital marketing course for businesses",
+      thumbnail: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400",
+      price: 1999,
+      rating: 4.6,
+      enrolledStudents: 11200,
+      level: "intermediate",
+      category: "Marketing",
+      duration: 1200,
+      tutorId: "instructor4",
+      status: "published",
+      modules: [],
+      certificateUrl: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    },
+    {
+      id: "5",
+      title: "Python for Data Science",
+      description: "Learn Python programming for data analysis and machine learning",
+      thumbnail: "https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=400",
+      price: 3999,
+      rating: 4.9,
+      enrolledStudents: 18750,
+      level: "intermediate",
+      category: "Data Science",
+      duration: 2800,
+      tutorId: "instructor5",
+      status: "published",
+      modules: [],
+      certificateUrl: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    },
+    {
+      id: "6",
+      title: "Mobile App Development with Flutter",
+      description: "Build cross-platform mobile apps using Flutter and Dart",
+      thumbnail: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=400",
+      price: 4499,
+      rating: 4.8,
+      enrolledStudents: 9830,
+      level: "intermediate",
+      category: "Mobile Development",
+      duration: 3200,
+      tutorId: "instructor6",
+      status: "published",
+      modules: [],
+      certificateUrl: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    },
+    {
+      id: "7",
+      title: "Business Analytics & Intelligence",
+      description: "Learn to make data-driven business decisions",
+      thumbnail: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400",
+      price: 2799,
+      rating: 4.7,
+      enrolledStudents: 7450,
+      level: "advanced",
+      category: "Business",
+      duration: 2000,
+      tutorId: "instructor7",
+      status: "published",
+      modules: [],
+      certificateUrl: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    },
+    {
+      id: "8",
+      title: "Cybersecurity Fundamentals",
+      description: "Essential cybersecurity concepts and practices",
+      thumbnail: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=400",
+      price: 3299,
+      rating: 4.8,
+      enrolledStudents: 6240,
+      level: "beginner",
+      category: "Technology",
+      duration: 1600,
+      tutorId: "instructor8",
+      status: "published",
+      modules: [],
+      certificateUrl: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    }
+  ] as Course[]);
   const { getAllCourses, loading, error } = useCourses();
 
   const scrollToSection = (sectionId: string) => {
@@ -365,153 +510,11 @@ export default function HomePage() {
         const allCourses = await getAllCourses();
         if (allCourses.length > 0) {
           setCourses(allCourses.slice(0, 8)); // Show first 8 courses
-        } else {
-          // Show mock courses if no courses found in database
-          const mockCourses = [
-            {
-              id: "1",
-              title: "Complete React Developer Course",
-              description: "Learn React from scratch and build amazing web applications",
-              thumbnail: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=400",
-              price: 2999,
-              rating: 4.8,
-              enrolledStudents: 15420,
-              level: "beginner" as const,
-              category: "Programming",
-              duration: 2400,
-              tutorId: "instructor1",
-              status: "published" as const,
-              modules: [],
-              certificateUrl: null,
-              createdAt: new Date(),
-              updatedAt: new Date()
-            },
-            {
-              id: "2", 
-              title: "Advanced JavaScript Masterclass",
-              description: "Master modern JavaScript concepts and ES6+ features",
-              thumbnail: "https://images.unsplash.com/photo-1627398242454-45a1465c2479?w=400",
-              price: 3499,
-              rating: 4.9,
-              enrolledStudents: 12350,
-              level: "advanced" as const,
-              category: "Programming",
-              duration: 1800,
-              tutorId: "instructor2",
-              status: "published" as const,
-              modules: [],
-              createdAt: new Date(),
-              updatedAt: new Date()
-            },
-            {
-              id: "3",
-              title: "UI/UX Design Fundamentals",
-              description: "Learn the principles of user interface and experience design",
-              thumbnail: "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=400",
-              price: 2499,
-              rating: 4.7,
-              enrolledStudents: 8940,
-              level: "beginner" as const,
-              category: "Design",
-              duration: 1500,
-              tutorId: "instructor3",
-              status: "published" as const,
-              modules: [],
-              createdAt: new Date(),
-              updatedAt: new Date()
-            },
-            {
-              id: "4",
-              title: "Digital Marketing Strategy",
-              description: "Comprehensive digital marketing course for businesses",
-              thumbnail: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400",
-              price: 1999,
-              rating: 4.6,
-              enrolledStudents: 11200,
-              level: "intermediate" as const,
-              category: "Marketing",
-              duration: 1200,
-              tutorId: "instructor4",
-              status: "published" as const,
-              modules: [],
-              createdAt: new Date(),
-              updatedAt: new Date()
-            },
-            {
-              id: "5",
-              title: "Python for Data Science",
-              description: "Learn Python programming for data analysis and machine learning",
-              thumbnail: "https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=400",
-              price: 3999,
-              rating: 4.9,
-              enrolledStudents: 18750,
-              level: "intermediate" as const,
-              category: "Data Science",
-              duration: 2800,
-              tutorId: "instructor5",
-              status: "published" as const,
-              modules: [],
-              createdAt: new Date(),
-              updatedAt: new Date()
-            },
-            {
-              id: "6",
-              title: "Mobile App Development with Flutter",
-              description: "Build cross-platform mobile apps using Flutter and Dart",
-              thumbnail: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=400",
-              price: 4499,
-              rating: 4.8,
-              enrolledStudents: 9830,
-              level: "intermediate" as const,
-              category: "Mobile Development",
-              duration: 3200,
-              tutorId: "instructor6",
-              status: "published" as const,
-              modules: [],
-              createdAt: new Date(),
-              updatedAt: new Date()
-            },
-            {
-              id: "7",
-              title: "Business Analytics & Intelligence",
-              description: "Learn to make data-driven business decisions",
-              thumbnail: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400",
-              price: 2799,
-              rating: 4.7,
-              enrolledStudents: 7450,
-              level: "advanced" as const,
-              category: "Business",
-              duration: 2000,
-              tutorId: "instructor7",
-              status: "published" as const,
-              modules: [],
-              createdAt: new Date(),
-              updatedAt: new Date()
-            },
-            {
-              id: "8",
-              title: "Cybersecurity Fundamentals",
-              description: "Essential cybersecurity concepts and practices",
-              thumbnail: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=400",
-              price: 3299,
-              rating: 4.8,
-              enrolledStudents: 6240,
-              level: "beginner" as const,
-              category: "Technology",
-              duration: 1600,
-              tutorId: "instructor8",
-              status: "published" as const,
-              modules: [],
-              createdAt: new Date(),
-              updatedAt: new Date()
-            }
-          ];
-          setCourses(mockCourses as Course[]);
         }
+        // Keep the default dummy courses if no database courses found
       } catch (err) {
         console.error('Failed to load courses:', err);
-        // Set empty courses array to show no courses message
-        setCourses([]);
+        // Keep the default dummy courses on error
       }
     };
     loadCourses();
@@ -799,20 +802,6 @@ export default function HomePage() {
             </p>
             </motion.div>
             
-              {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="card-modern p-0 overflow-hidden">
-                  <div className="skeleton w-full h-48 rounded-t-xl"></div>
-                  <div className="p-5 space-y-3">
-                    <div className="skeleton h-4 w-3/4 rounded"></div>
-                    <div className="skeleton h-3 w-full rounded"></div>
-                    <div className="skeleton h-3 w-2/3 rounded"></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
               {courses.map((course, index) => (
                   <motion.div
@@ -839,8 +828,7 @@ export default function HomePage() {
                   />
                 </motion.div>
               ))}
-                            </div>
-                          )}
+            </div>
                           
             <motion.div
               initial={{ opacity: 0, y: 20 }}
