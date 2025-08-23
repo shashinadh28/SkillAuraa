@@ -31,6 +31,8 @@ import {
   Medal
 } from 'lucide-react';
 import Image from 'next/image';
+import { BunnyVideoPlayer } from '@/components/BunnyVideoPlayer';
+import { ReliableVideoPlayer } from '@/components/ReliableVideoPlayer';
 // import { Progress } from '@/components/ui/progress';
 
 export default function CoursePage({ params }: { params: { courseId: string } }) {
@@ -210,17 +212,15 @@ export default function CoursePage({ params }: { params: { courseId: string } })
               <Card>
                 <CardHeader>
                   <CardTitle>Course Content</CardTitle>
-                  <CardDescription>
-                    {progress && (
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
-                          <span>Progress</span>
-                          <span>{Math.round(progress.overallProgress)}%</span>
-                        </div>
-                        {/* <Progress value={progress.overallProgress} className="h-2" /> */}
+                  {progress && (
+                    <div className="text-sm text-muted-foreground space-y-2">
+                      <div className="flex justify-between">
+                        <span>Progress</span>
+                        <span>{Math.round(progress.overallProgress)}%</span>
                       </div>
-                    )}
-                  </CardDescription>
+                      {/* <Progress value={progress.overallProgress} className="h-2" /> */}
+                    </div>
+                  )}
                 </CardHeader>
                 <CardContent className="p-0">
                   <nav className="divide-y">
@@ -296,10 +296,11 @@ export default function CoursePage({ params }: { params: { courseId: string } })
                 <CardContent>
                   {currentContent?.type === 'video' && (
                     <div className="aspect-video">
-                      <video
-                        src={currentContent.content}
-                        controls
-                        className="w-full h-full"
+                      {/* Use the most reliable video player */}
+                      <ReliableVideoPlayer
+                        videoId={currentContent.assetId || currentContent.content || ''}
+                        title={currentContent.title}
+                        className="w-full h-full rounded-lg"
                       />
                     </div>
                   )}

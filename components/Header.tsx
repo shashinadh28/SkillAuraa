@@ -44,7 +44,8 @@ import {
   Code2,
   Palette,
   Building,
-  Briefcase
+  Briefcase,
+  Shield
 } from 'lucide-react';
 
 export function Header() {
@@ -126,7 +127,7 @@ export function Header() {
       }`}>
         
         {/* Top announcement bar */}
-        <div className="bg-gradient-to-r from-primary to-blue-600 text-white py-2 text-center text-sm">
+        <div className="bg-primary text-white py-2 text-center text-sm">
           <div className="container mx-auto px-4 flex items-center justify-center">
             <Star className="w-4 h-4 mr-2" />
             <p className="font-medium">
@@ -146,13 +147,13 @@ export function Header() {
                 className="flex items-center space-x-3 group"
               >
                 <div className="relative">
-                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-white font-bold text-lg transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 shadow-lg">
+                  <div className="w-11 h-11 rounded-xl bg-primary flex items-center justify-center text-white font-bold text-lg transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 shadow-lg">
                     MG
                   </div>
                   <div className="absolute -top-1 -right-1 w-3 h-3 bg-secondary rounded-full animate-pulse"></div>
                 </div>
                 <div className="hidden sm:block">
-                  <span className="text-2xl font-black bg-gradient-to-r from-primary via-blue-600 to-secondary bg-clip-text text-transparent group-hover:from-secondary group-hover:via-primary group-hover:to-blue-600 transition-all duration-500">
+                  <span className="text-2xl font-black text-primary transition-all duration-500">
                     MoonGlade
                   </span>
                   <div className="text-xs text-muted-foreground font-medium -mt-1">
@@ -232,9 +233,6 @@ export function Header() {
                 <Link href="/become-instructor" className="nav-link-modern px-4 py-3 rounded-lg">
                   Teach on MoonGlade
                 </Link>
-                <Link href="/business" className="nav-link-modern px-4 py-3 rounded-lg">
-                  MoonGlade Business
-                </Link>
               </div>
             </div>
 
@@ -257,37 +255,11 @@ export function Header() {
 
             {/* Right Section */}
             <div className="flex items-center space-x-2">
-              
-              {/* Language Selector */}
-              <Button variant="ghost" size="sm" className="hidden lg:flex h-10 w-10 rounded-full">
-                <Globe className="w-4 h-4" />
-              </Button>
 
               {!loading && (
                 <>
                   {user ? (
                     <div className="flex items-center space-x-3">
-                      
-                      {/* Notifications */}
-                      <Button variant="ghost" size="sm" className="relative h-10 w-10 rounded-full">
-                        <Bell className="w-4 h-4" />
-                        <span className="absolute -top-1 -right-1 w-3 h-3 bg-secondary rounded-full text-xs"></span>
-                      </Button>
-
-                      {/* Cart */}
-                      <Link href="/cart">
-                        <Button variant="ghost" size="sm" className="relative h-10 w-10 rounded-full">
-                          <ShoppingCart className="w-4 h-4" />
-                          <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-white text-xs rounded-full flex items-center justify-center font-bold">
-                            3
-                          </span>
-                        </Button>
-                      </Link>
-
-                      {/* Wishlist */}
-                      <Button variant="ghost" size="sm" className="hidden lg:flex h-10 w-10 rounded-full">
-                        <Heart className="w-4 h-4" />
-                      </Button>
 
                       {/* User Menu */}
                       <DropdownMenu>
@@ -314,14 +286,24 @@ export function Header() {
                               <p className="font-semibold text-base truncate">{user.name || 'User'}</p>
                               <p className="text-sm text-muted-foreground truncate">{user.email}</p>
                               <Badge variant="outline" className="mt-1 text-xs">
-                                {user.role === 'tutor' ? 'Instructor' : 'Student'}
+                                {user.role === 'admin' ? 'Administrator' : user.role === 'tutor' ? 'Instructor' : 'Student'}
                               </Badge>
                             </div>
                           </div>
                           
                           <DropdownMenuSeparator />
                           
-                          {user.role === 'tutor' ? (
+                          {user.role === 'admin' ? (
+                            <DropdownMenuItem asChild>
+                              <Link href="/dashboard/admin" className="flex items-center space-x-3 p-3 rounded-lg cursor-pointer">
+                                <Shield className="w-5 h-5 text-primary" />
+                                <div>
+                                  <div className="font-medium">Admin Dashboard</div>
+                                  <div className="text-sm text-muted-foreground">System administration</div>
+                                </div>
+                              </Link>
+                            </DropdownMenuItem>
+                          ) : user.role === 'tutor' ? (
                             <DropdownMenuItem asChild>
                               <Link href="/dashboard/tutor" className="flex items-center space-x-3 p-3 rounded-lg cursor-pointer">
                                 <GraduationCap className="w-5 h-5 text-primary" />
@@ -371,11 +353,6 @@ export function Header() {
                     </div>
                   ) : (
                     <div className="flex items-center space-x-3">
-                      <Link href="/cart">
-                        <Button variant="ghost" size="sm" className="relative h-10 w-10 rounded-full">
-                          <ShoppingCart className="w-4 h-4" />
-                        </Button>
-                      </Link>
                       <Link href="/login">
                         <Button variant="outline" className="btn-outline-modern">
                           <LogIn className="w-4 h-4 mr-2" />
@@ -435,13 +412,6 @@ export function Header() {
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Become an Instructor
-                </Link>
-                <Link 
-                  href="/business" 
-                  className="block p-4 rounded-lg text-base font-medium hover:bg-muted/50 transition-colors"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  MoonGlade Business
                 </Link>
               </div>
 

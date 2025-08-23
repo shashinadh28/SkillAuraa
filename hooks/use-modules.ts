@@ -26,6 +26,7 @@ export function useModules() {
       const modulesRef = collection(db, 'courses', courseId, 'modules');
       const q = query(modulesRef, orderBy('order'));
       const querySnapshot = await getDocs(q);
+      
       const modules = await Promise.all(querySnapshot.docs.map(async (doc) => {
         const module = { id: doc.id, ...doc.data() } as Module;
         const contentsRef = collection(db, 'courses', courseId, 'modules', module.id, 'contents');
@@ -37,6 +38,7 @@ export function useModules() {
         })) as ModuleContent[];
         return module;
       }));
+      
       return modules;
     } catch (err) {
       console.error('Failed to fetch modules:', err);
@@ -59,6 +61,7 @@ export function useModules() {
       });
       return moduleRef.id;
     } catch (err) {
+      console.error('Error creating module:', err);
       setError('Failed to create module');
       throw err;
     } finally {
@@ -121,18 +124,22 @@ export function useModules() {
     courseId: string,
     moduleId: string,
     content: Omit<ModuleContent, 'id' | 'createdAt' | 'updatedAt'>,
-    videoFile?: File
+    assetId?: string,
+    embedUrl?: string
   ) => {
     try {
       setLoading(true);
       let contentData = { ...content };
 
-      if (content.type === 'video' && videoFile) {
-        const videoRef = ref(storage, `courses/${courseId}/modules/${moduleId}/videos/${Date.now()}_${videoFile.name}`);
-        await uploadBytes(videoRef, videoFile);
-        contentData.content = await getDownloadURL(videoRef);
+      // For Bunny.net videos, store the asset ID and embed URL
+      if (content.type === 'video' && assetId) {
+        console.log('Storing Bunny.net video data:', { assetId, embedUrl });
+        contentData.content = embedUrl || assetId; // Store Bunny.net embed URL or asset ID
+        contentData.assetId = assetId; // Store Bunny.net video GUID
+        if (embedUrl) {
+          contentData.embedUrl = embedUrl; // Store Bunny.net embed URL
+        }
       }
-
 
       const contentsRef = collection(db, 'courses', courseId, 'modules', moduleId, 'contents');
       const contentsQuery = query(contentsRef, orderBy('order'));
@@ -185,16 +192,48 @@ export function useModules() {
     }
   };
 
-  const deleteContent = async (courseId: string, moduleId: string, contentId: string, type: string, contentUrl?: string) => {
+  const deleteContent = async (courseId: string, contentId: string, type: string, contentUrl?: string) => {
     try {
       setLoading(true);
 
+      // For Bunny.net videos, we should delete from Bunny.net, not Firebase Storage
       if (type === 'video' && contentUrl) {
-        const videoRef = ref(storage, contentUrl);
-        await deleteObject(videoRef);
+        try {
+          // Try to delete from Bunny.net if it's a video ID
+          if (contentUrl.length > 10 && !contentUrl.startsWith('http')) {
+            // This looks like a Bunny video ID, attempt to delete from Bunny.net
+            const response = await fetch(`/api/bunny/video/${contentUrl}`, {
+              method: 'DELETE',
+            });
+            if (!response.ok) {
+              console.warn('Failed to delete Bunny video:', contentUrl);
+            }
+          } else {
+            // This might be a Firebase Storage URL, try to delete from there
+            const videoRef = ref(storage, contentUrl);
+            await deleteObject(videoRef);
+          }
+        } catch (deleteError) {
+          console.warn('Failed to delete video content:', deleteError);
+          // Continue with content deletion even if video deletion fails
+        }
       }
 
-      await deleteDoc(doc(db, 'courses', courseId, 'modules', moduleId, 'contents', contentId));
+      // Find the content document across all modules
+      const modulesRef = collection(db, 'courses', courseId, 'modules');
+      const modulesSnapshot = await getDocs(modulesRef);
+      
+      for (const moduleDoc of modulesSnapshot.docs) {
+        const contentsRef = collection(db, 'courses', courseId, 'modules', moduleDoc.id, 'contents');
+        const contentDoc = doc(contentsRef, contentId);
+        try {
+          await deleteDoc(contentDoc);
+          break; // Content found and deleted, exit loop
+        } catch (err) {
+          // Content not in this module, continue searching
+          continue;
+        }
+      }
     } catch (err) {
       setError('Failed to delete content');
       throw err;

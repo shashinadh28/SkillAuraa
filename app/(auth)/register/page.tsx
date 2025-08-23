@@ -2,14 +2,13 @@
 
 import Link from 'next/link';
 import { RegisterForm } from '@/components/forms/register-form';
-import { PopupAd } from '@/components/PopupAd';
+
 import { BookOpen, Award, TrendingUp, Globe } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-pink-100 flex">
-      <PopupAd />
       
       {/* Left Side - Branding and Benefits */}
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-purple-600/95 to-pink-600 relative overflow-hidden">

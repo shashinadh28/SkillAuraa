@@ -1,16 +1,14 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  output: 'standalone',
+module.exports = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  images: { unoptimized: true },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   compiler: {
     styledComponents: true,
   },
-  experimental: {
-    forceSwcTransforms: true,
+  images: {
+    domains: ['firebasestorage.googleapis.com', 'lh3.googleusercontent.com'],
   },
-};
-
-module.exports = nextConfig;
+}

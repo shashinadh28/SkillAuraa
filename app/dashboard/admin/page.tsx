@@ -29,7 +29,8 @@ import {
   Crown,
   Target,
   Globe,
-  Zap
+  Zap,
+  Trash2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -295,6 +296,14 @@ export default function AdminDashboard() {
               badge={stats.pendingApprovals.toString()}
             />
             <QuickActionCard
+              title="Course Management"
+              description="View, manage, and directly delete courses"
+              icon={<BookOpen className="h-6 w-6" />}
+              href="/dashboard/admin/courses"
+              color="blue"
+              priority="high"
+            />
+            <QuickActionCard
               title="User Management"
               description="Manage all users, reset passwords, and check activity"
               icon={<User className="h-6 w-6" />}
@@ -325,6 +334,14 @@ export default function AdminDashboard() {
               href="/dashboard/admin/moderation"
               color="red"
               priority="low"
+            />
+            <QuickActionCard
+              title="Course Deletion"
+              description="Review and approve course deletion requests"
+              icon={<Trash2 className="h-6 w-6" />}
+              href="/dashboard/admin/courses/deletion"
+              color="red"
+              priority="high"
             />
           </div>
         </motion.div>

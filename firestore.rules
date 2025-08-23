@@ -1,0 +1,178 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.admin == true;
+    }
+    
+    function isTutor() {
+      return isAuthenticated() && 
+        (request.auth.token.role == 'tutor' || 
+         request.auth.token.role == 'admin' ||
+         request.auth.token.tutor == true || 
+         request.auth.token.admin == true);
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidUser(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidUser(userId);
+      allow update, delete: if isOwner(userId) || isAdmin();
+    }
+    
+    // Courses collection
+    match /courses/{courseId} {
+      // Anyone can read published courses
+      allow read: if true;
+      // Only tutors and admins can create courses
+      allow create: if isTutor() && 
+        isValidCourseData() &&
+        request.auth.uid == request.resource.data.tutorId;
+      // Only the course owner or admin can update/delete
+      allow update: if (isOwner(resource.data.tutorId) || isAdmin()) &&
+        isValidCourseUpdate();
+      allow delete: if isOwner(resource.data.tutorId) || isAdmin();
+      
+      // Course modules
+      match /modules/{moduleId} {
+        allow read: if true;
+        allow create, update, delete: if isAuthenticated() && 
+          (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['tutor', 'admin'] ||
+           isTutor() ||
+           get(/databases/$(database)/documents/courses/$(courseId)).data.tutorId == request.auth.uid);
+        
+        // Module contents
+        match /contents/{contentId} {
+          allow read: if true;
+          allow create, update, delete: if isAuthenticated() && 
+            (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['tutor', 'admin'] ||
+             isTutor() ||
+             get(/databases/$(database)/documents/courses/$(courseId)).data.tutorId == request.auth.uid);
+        }
+      }
+    }
+    
+    // Enrollments collection - CRITICAL for student enrollment
+    match /enrollments/{enrollmentId} {
+      // Students can read their own enrollments, tutors can read enrollments for their courses
+      allow read: if isAuthenticated() && 
+        (isOwner(resource.data.userId) || 
+         isAdmin() ||
+         (isTutor() && exists(/databases/$(database)/documents/courses/$(resource.data.courseId)) &&
+          get(/databases/$(database)/documents/courses/$(resource.data.courseId)).data.tutorId == request.auth.uid));
+      
+      // Students can create enrollments for themselves
+      allow create: if isAuthenticated() && 
+        isValidUser(request.resource.data.userId) &&
+        isValidEnrollmentData();
+      
+      // Only admin or the enrolled user can update/delete
+      allow update, delete: if isAdmin() || 
+        (isAuthenticated() && resource.data.userId == request.auth.uid);
+    }
+    
+    // Course Progress collection - CRITICAL for student progress tracking
+    match /courseProgress/{progressId} {
+      // Users can read their own progress, tutors can read progress for their courses, admins can read all
+      allow read: if isAuthenticated() && 
+        (isOwner(resource.data.userId) || 
+         isAdmin() || 
+         (isTutor() && exists(/databases/$(database)/documents/courses/$(resource.data.courseId)) &&
+          get(/databases/$(database)/documents/courses/$(resource.data.courseId)).data.tutorId == request.auth.uid));
+      
+      // Students can create progress for themselves
+      allow create: if isAuthenticated() && 
+        isValidUser(request.resource.data.userId) &&
+        isValidProgressData();
+      
+      // Students can update their own progress
+      allow update: if isAuthenticated() && 
+        (resource.data.userId == request.auth.uid || isAdmin()) &&
+        isValidProgressUpdate();
+      
+      // Only admin can delete progress
+      allow delete: if isAdmin();
+    }
+    
+    // Announcements collection
+    match /announcements/{announcementId} {
+      allow read: if isAuthenticated();
+      allow create: if isTutor() || isAdmin();
+      allow update, delete: if isOwner(resource.data.tutorId) || isAdmin();
+    }
+
+    // Chat messages collection
+    match /chatMessages/{messageId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Notifications collection
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && isOwner(resource.data.userId);
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && isOwner(resource.data.userId);
+      allow delete: if isAuthenticated() && isOwner(resource.data.userId);
+    }
+    
+    // Validation functions
+    function isValidCourseData() {
+      return request.resource.data.keys().hasAll(['title', 'description', 'tutorId', 'createdAt']) &&
+        request.resource.data.title is string &&
+        request.resource.data.description is string &&
+        request.resource.data.tutorId is string;
+    }
+
+    function isValidCourseUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'title', 'description', 'thumbnail', 'price', 'status', 'category', 
+        'level', 'duration', 'enrolledStudents', 'rating', 'updatedAt'
+      ]);
+    }
+    
+    function isValidEnrollmentData() {
+      return request.resource.data.keys().hasAll(['userId', 'courseId', 'enrolledAt']) &&
+        request.resource.data.userId is string &&
+        request.resource.data.courseId is string &&
+        request.resource.data.enrolledAt is timestamp &&
+        request.resource.data.userId == request.auth.uid;
+    }
+    
+    function isValidProgressData() {
+      return request.resource.data.keys().hasAll(['userId', 'courseId', 'completedModules', 'completedContents', 'overallProgress', 'startedAt']) &&
+        request.resource.data.userId is string &&
+        request.resource.data.courseId is string &&
+        request.resource.data.completedModules is list &&
+        request.resource.data.completedContents is list &&
+        request.resource.data.overallProgress is number &&
+        request.resource.data.startedAt is timestamp &&
+        request.resource.data.userId == request.auth.uid;
+    }
+
+    function isValidProgressUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'completedModules', 'completedContents', 'completedQuizzes', 'overallProgress', 
+        'lastAccessedAt', 'certificateIssued', 'certificateUrl', 'updatedAt'
+      ]);
+    }
+    
+    // Default deny all other operations
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+

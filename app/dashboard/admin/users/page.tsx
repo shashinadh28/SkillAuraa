@@ -29,15 +29,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -48,6 +39,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { 
@@ -70,6 +69,7 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { collection, query, getDocs, doc, updateDoc, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
+import { UserDetailsDialog } from '@/components/admin/user-details-dialog';
 
 // Define User interface
 interface UserData {
@@ -99,6 +99,8 @@ export default function UserManagementPage() {
   const [reasonDialogOpen, setReasonDialogOpen] = useState(false);
   const [actionReason, setActionReason] = useState('');
   const [pendingAction, setPendingAction] = useState<'suspend' | 'ban' | 'none'>('none');
+  const [selectedUserForDetails, setSelectedUserForDetails] = useState<UserData | null>(null);
+  const [userDetailsDialogOpen, setUserDetailsDialogOpen] = useState(false);
 
   const usersFetchedRef = useRef(false);
 
@@ -547,76 +549,16 @@ export default function UserManagementPage() {
                   <TableCell>{getUserStatusBadge(user.status)}</TableCell>
                   <TableCell>
                     <div className="flex gap-2">
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <Button variant="outline" size="sm">
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-md">
-                          <DialogHeader>
-                            <DialogTitle>User Details</DialogTitle>
-                          </DialogHeader>
-                          <div className="py-4 space-y-4">
-                            <div className="flex justify-center mb-6">
-                              <div className="w-20 h-20 rounded-full overflow-hidden">
-                                <img 
-                                  src={user.profileImage || 'https://ui-avatars.com/api/?name=User'} 
-                                  alt={user.name}
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
-                            </div>
-                            
-                            <div className="grid grid-cols-2 gap-4">
-                              <div>
-                                <h4 className="text-sm font-semibold">Name</h4>
-                                <p>{user.name}</p>
-                              </div>
-                              <div>
-                                <h4 className="text-sm font-semibold">Email</h4>
-                                <p className="text-sm break-all">{user.email}</p>
-                              </div>
-                            </div>
-                            
-                            <div className="grid grid-cols-2 gap-4">
-                              <div>
-                                <h4 className="text-sm font-semibold">Role</h4>
-                                <p>{getUserRoleBadge(user.role)}</p>
-                              </div>
-                              <div>
-                                <h4 className="text-sm font-semibold">Status</h4>
-                                <p>{getUserStatusBadge(user.status)}</p>
-                              </div>
-                            </div>
-                            
-                            <div className="grid grid-cols-2 gap-4">
-                              <div>
-                                <h4 className="text-sm font-semibold">Joined</h4>
-                                <p>{format(user.createdAt, 'MMMM d, yyyy')}</p>
-                              </div>
-                              <div>
-                                <h4 className="text-sm font-semibold">Last Login</h4>
-                                <p>{user.lastLogin ? format(user.lastLogin, 'MMMM d, yyyy') : 'Never'}</p>
-                              </div>
-                            </div>
-                            
-                            {user.role === 'student' && user.enrolledCourses !== undefined && (
-                              <div>
-                                <h4 className="text-sm font-semibold">Enrolled Courses</h4>
-                                <p>{user.enrolledCourses}</p>
-                              </div>
-                            )}
-                            
-                            {user.role === 'tutor' && user.taughtCourses !== undefined && (
-                              <div>
-                                <h4 className="text-sm font-semibold">Courses Teaching</h4>
-                                <p>{user.taughtCourses}</p>
-                              </div>
-                            )}
-                          </div>
-                        </DialogContent>
-                      </Dialog>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => {
+                          setSelectedUserForDetails(user);
+                          setUserDetailsDialogOpen(true);
+                        }}
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
                       
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
@@ -730,6 +672,13 @@ export default function UserManagementPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Enhanced User Details Dialog */}
+      <UserDetailsDialog
+        user={selectedUserForDetails}
+        open={userDetailsDialogOpen}
+        onOpenChange={setUserDetailsDialogOpen}
+      />
     </div>
   );
-} 
+}

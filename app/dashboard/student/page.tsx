@@ -72,11 +72,16 @@ export default function StudentDashboard() {
 
   const loadCourses = async () => {
     try {
+      console.log('Student Dashboard: Loading courses for user:', user?.id);
       setLoading(true);
       const enrolledCourses = await getEnrolledCourses(user!.id);
       
+      console.log('Student Dashboard: Received enrolled courses:', enrolledCourses);
+      console.log('Student Dashboard: Number of courses:', enrolledCourses.length);
+      
       // Fetch progress for each course
       const progressPromises = enrolledCourses.map(async (course) => {
+        console.log('Student Dashboard: Fetching progress for course:', course.title);
         const progress = await getCourseProgress(user!.id, course.id);
         return [course.id, progress];
       });
@@ -84,10 +89,11 @@ export default function StudentDashboard() {
       const progressResults = await Promise.all(progressPromises);
       const progressMap = Object.fromEntries(progressResults);
       
+      console.log('Student Dashboard: Setting courses state with:', enrolledCourses);
       setCourses(enrolledCourses);
       setCoursesProgress(progressMap);
     } catch (error) {
-      console.error('Error loading courses:', error);
+      console.error('Student Dashboard: Error loading courses:', error);
     } finally {
       setLoading(false);
     }
@@ -148,7 +154,7 @@ export default function StudentDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50/30">
+    <div className="min-h-screen bg-slate-50">
       {/* Announcements */}
       {announcements.length > 0 && (
         <div className="p-6 pb-0">
@@ -162,19 +168,24 @@ export default function StudentDashboard() {
       <div className="p-6 space-y-8">
         {/* Header Section */}
         <motion.div 
-          className="bg-gradient-to-r from-primary/10 via-blue-50 to-purple-50 rounded-3xl p-8 border border-primary/10"
+          className="bg-white rounded-2xl p-8 border border-border/50 shadow-sm"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center space-x-6">
-              <Avatar className="h-20 w-20 border-4 border-white shadow-lg">
-                <AvatarImage src={user?.avatar || `https://avatar.vercel.sh/${user?.name}`} />
-                <AvatarFallback className="text-xl font-bold bg-primary/10 text-primary">
-                  {user?.name?.charAt(0)}
-                </AvatarFallback>
-              </Avatar>
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                transition={{ duration: 0.3 }}
+              >
+                <Avatar className="h-20 w-20 border-4 border-primary/20 shadow-lg">
+                  <AvatarImage src={user?.avatar || `https://avatar.vercel.sh/${user?.name}`} />
+                  <AvatarFallback className="text-xl font-bold bg-primary/10 text-primary">
+                    {user?.name?.charAt(0)}
+                  </AvatarFallback>
+                </Avatar>
+              </motion.div>
               <div>
                 <h1 className="text-4xl font-bold text-foreground mb-2">
                   Welcome back, <span className="text-primary">{user?.name}</span>
@@ -186,16 +197,20 @@ export default function StudentDashboard() {
               </div>
             </div>
             <div className="mt-6 lg:mt-0 flex flex-col sm:flex-row gap-3">
-              <Button size="lg" asChild className="bg-gradient-to-r from-primary to-blue-600 text-primary-foreground hover:from-primary/90 hover:to-blue-600/90">
-                <Link href="/courses">
-                  <BookOpen className="mr-2 h-5 w-5" /> 
-                  Browse Courses
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" className="border-primary/20 text-primary hover:bg-primary/10">
-                <Target className="mr-2 h-5 w-5" />
-                Set Goals
-              </Button>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button size="lg" asChild className="bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-xl transition-all duration-300">
+                  <Link href="/courses">
+                    <BookOpen className="mr-2 h-5 w-5" /> 
+                    Browse Courses
+                  </Link>
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button size="lg" variant="outline" className="border-2 border-primary text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                  <Target className="mr-2 h-5 w-5" />
+                  Set Goals
+                </Button>
+              </motion.div>
             </div>
           </div>
         </motion.div>
@@ -207,66 +222,86 @@ export default function StudentDashboard() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
         >
-          <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 hover:shadow-lg transition-all duration-300">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-blue-600 font-medium text-sm uppercase tracking-wide">Total Courses</p>
-                  <p className="text-3xl font-bold text-blue-900">{totalCourses}</p>
+          <motion.div whileHover={{ scale: 1.02, y: -2 }} transition={{ duration: 0.3 }}>
+            <Card className="bg-white border border-border/50 hover:shadow-lg transition-all duration-300 group">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-muted-foreground font-medium text-sm uppercase tracking-wide mb-1">Total Courses</p>
+                    <p className="text-3xl font-bold text-foreground">{totalCourses}</p>
+                  </div>
+                  <motion.div 
+                    className="bg-blue-100 p-3 rounded-xl text-blue-600 group-hover:scale-110 transition-transform duration-300"
+                    whileHover={{ rotate: 5 }}
+                  >
+                    <BookOpen className="h-6 w-6" />
+                  </motion.div>
                 </div>
-                <div className="bg-blue-200 p-3 rounded-xl">
-                  <BookOpen className="h-6 w-6 text-blue-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </motion.div>
 
-          <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200 hover:shadow-lg transition-all duration-300">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-green-600 font-medium text-sm uppercase tracking-wide">Completed</p>
-                  <p className="text-3xl font-bold text-green-900">{completedCourses}</p>
+          <motion.div whileHover={{ scale: 1.02, y: -2 }} transition={{ duration: 0.3 }}>
+            <Card className="bg-white border border-border/50 hover:shadow-lg transition-all duration-300 group">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-muted-foreground font-medium text-sm uppercase tracking-wide mb-1">Completed</p>
+                    <p className="text-3xl font-bold text-foreground">{completedCourses}</p>
+                  </div>
+                  <motion.div 
+                    className="bg-green-100 p-3 rounded-xl text-green-600 group-hover:scale-110 transition-transform duration-300"
+                    whileHover={{ rotate: 5 }}
+                  >
+                    <Medal className="h-6 w-6" />
+                  </motion.div>
                 </div>
-                <div className="bg-green-200 p-3 rounded-xl">
-                  <Medal className="h-6 w-6 text-green-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </motion.div>
 
-          <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 hover:shadow-lg transition-all duration-300">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-orange-600 font-medium text-sm uppercase tracking-wide">In Progress</p>
-                  <p className="text-3xl font-bold text-orange-900">{inProgressCourses}</p>
+          <motion.div whileHover={{ scale: 1.02, y: -2 }} transition={{ duration: 0.3 }}>
+            <Card className="bg-white border border-border/50 hover:shadow-lg transition-all duration-300 group">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-muted-foreground font-medium text-sm uppercase tracking-wide mb-1">In Progress</p>
+                    <p className="text-3xl font-bold text-foreground">{inProgressCourses}</p>
+                  </div>
+                  <motion.div 
+                    className="bg-orange-100 p-3 rounded-xl text-orange-600 group-hover:scale-110 transition-transform duration-300"
+                    whileHover={{ rotate: 5 }}
+                  >
+                    <TrendingUp className="h-6 w-6" />
+                  </motion.div>
                 </div>
-                <div className="bg-orange-200 p-3 rounded-xl">
-                  <TrendingUp className="h-6 w-6 text-orange-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </motion.div>
 
-          <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200 hover:shadow-lg transition-all duration-300">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-purple-600 font-medium text-sm uppercase tracking-wide">Total Hours</p>
-                  <p className="text-3xl font-bold text-purple-900">{Math.round(totalHours / 60)}h</p>
+          <motion.div whileHover={{ scale: 1.02, y: -2 }} transition={{ duration: 0.3 }}>
+            <Card className="bg-white border border-border/50 hover:shadow-lg transition-all duration-300 group">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-muted-foreground font-medium text-sm uppercase tracking-wide mb-1">Total Hours</p>
+                    <p className="text-3xl font-bold text-foreground">{Math.round(totalHours / 60)}h</p>
+                  </div>
+                  <motion.div 
+                    className="bg-purple-100 p-3 rounded-xl text-purple-600 group-hover:scale-110 transition-transform duration-300"
+                    whileHover={{ rotate: 5 }}
+                  >
+                    <Clock className="h-6 w-6" />
+                  </motion.div>
                 </div>
-                <div className="bg-purple-200 p-3 rounded-xl">
-                  <Clock className="h-6 w-6 text-purple-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </motion.div>
         </motion.div>
 
         {/* Search and Filters */}
         <motion.div 
-          className="bg-card rounded-2xl p-6 border border-border/50 shadow-sm"
+          className="bg-white rounded-2xl p-6 border border-border/50 shadow-sm"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
@@ -324,13 +359,25 @@ export default function StudentDashboard() {
               <Flame className="w-6 h-6 mr-2 text-primary" />
               Your Courses ({filteredCourses.length})
             </h2>
-            <Button variant="ghost" size="sm" className="text-primary hover:text-primary/80">
-              View All <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
+            <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => {
+                  console.log('Manual refresh clicked');
+                  loadCourses();
+                }}
+              >
+                Refresh Courses
+              </Button>
+              <Button variant="ghost" size="sm" className="text-primary hover:text-primary/80">
+                View All <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </div>
           </div>
 
           {filteredCourses.length === 0 ? (
-            <Card className="p-12 text-center">
+            <Card className="p-12 text-center bg-white border border-border/50 shadow-sm">
               <div className="max-w-md mx-auto">
                 <BookOpen className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-foreground mb-2">No courses found</h3>
@@ -340,7 +387,7 @@ export default function StudentDashboard() {
                     : "Start your learning journey by enrolling in a course"
                   }
                 </p>
-                <Button asChild>
+                <Button asChild className="bg-primary hover:bg-primary/90 text-white">
                   <Link href="/courses">
                     <BookOpen className="mr-2 h-4 w-4" />
                     Browse Courses
@@ -360,31 +407,55 @@ export default function StudentDashboard() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: index * 0.1 }}
+                    whileHover={{ y: -5 }}
                   >
                     <Link href={`/dashboard/student/courses/${course.id}`}>
-                      <Card className="group hover:shadow-xl transition-all duration-300 cursor-pointer border-border/50 overflow-hidden h-full">
-                        <div className="relative">
-                          <div className="aspect-video bg-gradient-to-br from-primary/10 to-blue-100 flex items-center justify-center">
-                            <PlayCircle className="w-16 h-16 text-primary/60 group-hover:text-primary transition-colors duration-300" />
+                      <Card className="group hover:shadow-xl transition-all duration-300 cursor-pointer border-border/50 overflow-hidden h-full bg-white">
+                        <div className="relative overflow-hidden">
+                          <div className="aspect-video bg-slate-100 border-b border-border/30 relative">
+                            {course.thumbnail ? (
+                              <img 
+                                src={course.thumbnail} 
+                                alt={course.title}
+                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                onError={(e) => {
+                                  e.currentTarget.src = "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=225&fit=crop";
+                                }}
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
+                                <PlayCircle className="w-16 h-16 text-primary group-hover:text-primary/80 transition-colors duration-300" />
+                              </div>
+                            )}
+                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-300 flex items-center justify-center">
+                              <motion.div
+                                initial={{ scale: 0.8, opacity: 0 }}
+                                whileHover={{ scale: 1, opacity: 1 }}
+                                transition={{ duration: 0.3 }}
+                                className="bg-white/90 rounded-full p-3 shadow-lg"
+                              >
+                                <PlayCircle className="w-8 h-8 text-primary" />
+                              </motion.div>
+                            </div>
                           </div>
                           {progress?.certificateIssued && (
-                            <Badge className="absolute top-3 right-3 bg-green-500 text-white">
+                            <Badge className="absolute top-3 right-3 bg-green-500 text-white shadow-sm">
                               <Medal className="w-3 h-3 mr-1" />
                               Completed
                             </Badge>
                           )}
                           <div className="absolute top-3 left-3">
-                            <Badge variant="outline" className="bg-white/90 capitalize">
+                            <Badge variant="outline" className="bg-white/90 capitalize font-medium">
                               {course.level}
                             </Badge>
                           </div>
                         </div>
 
                         <CardHeader className="pb-3">
-                          <CardTitle className="line-clamp-2 group-hover:text-primary transition-colors">
+                          <CardTitle className="line-clamp-2 group-hover:text-primary transition-colors duration-300">
                             {course.title}
                           </CardTitle>
-                          <CardDescription className="line-clamp-2">
+                          <CardDescription className="line-clamp-2 leading-relaxed">
                             {course.description}
                           </CardDescription>
                         </CardHeader>
@@ -405,17 +476,17 @@ export default function StudentDashboard() {
                             <div className="space-y-2">
                               <div className="flex justify-between text-sm">
                                 <span className="font-medium">Progress</span>
-                                <span className="text-primary">{Math.round(progressPercentage)}%</span>
+                                <span className="text-primary font-semibold">{Math.round(progressPercentage)}%</span>
                               </div>
                               <Progress value={progressPercentage} className="h-2" />
                             </div>
                           )}
 
-                          <div className="flex items-center justify-between pt-2">
-                            <Badge variant="outline" className="text-primary border-primary/20">
+                          <div className="flex items-center justify-between pt-2 border-t border-border/30">
+                            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 font-medium">
                               {course.category}
                             </Badge>
-                            <Button size="sm" variant="ghost" className="text-primary hover:text-primary/80">
+                            <Button size="sm" variant="ghost" className="text-primary hover:text-primary/80 hover:bg-primary/10 transition-all duration-300">
                               Continue <ChevronRight className="w-4 h-4 ml-1" />
                             </Button>
                           </div>

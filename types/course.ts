@@ -38,6 +38,8 @@ export interface ModuleContent {
   title: string;
   type: ContentType;
   content: string;
+  assetId?: string; // Bunny.net video GUID for video content
+  embedUrl?: string; // Bunny.net embed URL for video content
   description?: string;
   duration?: number;
   order: number;

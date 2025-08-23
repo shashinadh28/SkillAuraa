@@ -48,6 +48,29 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from 'sonner';
 
 export default function TutorDashboard() {
   const router = useRouter();
@@ -59,6 +82,10 @@ export default function TutorDashboard() {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [currentAnnouncementIndex, setCurrentAnnouncementIndex] = useState(0);
   const announcementsFetchedRef = useRef(false);
+  const [deletionDialogOpen, setDeletionDialogOpen] = useState(false);
+  const [selectedCourseForDeletion, setSelectedCourseForDeletion] = useState<Course | null>(null);
+  const [deletionReason, setDeletionReason] = useState('');
+  const [submittingDeletion, setSubmittingDeletion] = useState(false);
 
   useEffect(() => {
     if (user?.id) {
@@ -110,6 +137,49 @@ export default function TutorDashboard() {
     }
   };
 
+  const handleRequestDeletion = (course: Course) => {
+    setSelectedCourseForDeletion(course);
+    setDeletionReason('');
+    setDeletionDialogOpen(true);
+  };
+
+  const submitDeletionRequest = async () => {
+    if (!selectedCourseForDeletion || !deletionReason.trim()) {
+      toast.error('Please provide a reason for deletion');
+      return;
+    }
+
+    setSubmittingDeletion(true);
+    try {
+      const response = await fetch('/api/courses/request-deletion', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          courseId: selectedCourseForDeletion.id,
+          reason: deletionReason.trim(),
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to submit deletion request');
+      }
+
+      toast.success('Deletion request submitted successfully. An admin will review your request.');
+      setDeletionDialogOpen(false);
+      setSelectedCourseForDeletion(null);
+      setDeletionReason('');
+      loadCourses(); // Reload to show updated status
+    } catch (error: any) {
+      console.error('Error submitting deletion request:', error);
+      toast.error(error.message || 'Failed to submit deletion request');
+    } finally {
+      setSubmittingDeletion(false);
+    }
+  };
+
   const filteredCourses = courses.filter(course => {
     if (selectedTab === 'published') {
       return course.status === 'published' || course.status === 'approved';
@@ -132,7 +202,7 @@ export default function TutorDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-purple-50/30">
+    <div className="min-h-screen bg-slate-50">
       {/* Announcements */}
       {announcements.length > 0 && (
         <div className="p-6 pb-0">
@@ -146,40 +216,49 @@ export default function TutorDashboard() {
       <div className="p-6 space-y-8">
         {/* Header Section */}
         <motion.div 
-          className="bg-gradient-to-r from-purple-500/10 via-pink-50 to-orange-50 rounded-3xl p-8 border border-purple-200/50"
+          className="bg-white rounded-2xl p-8 border border-border/50 shadow-sm"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center space-x-6">
-              <Avatar className="h-20 w-20 border-4 border-white shadow-lg">
-                <AvatarImage src={user?.avatar || `https://avatar.vercel.sh/${user?.name}`} />
-                <AvatarFallback className="text-xl font-bold bg-purple-100 text-purple-700">
-                  {user?.name?.charAt(0)}
-                </AvatarFallback>
-              </Avatar>
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                transition={{ duration: 0.3 }}
+              >
+                <Avatar className="h-20 w-20 border-4 border-primary/20 shadow-lg">
+                  <AvatarImage src={user?.avatar || `https://avatar.vercel.sh/${user?.name}`} />
+                  <AvatarFallback className="text-xl font-bold bg-primary/10 text-primary">
+                    {user?.name?.charAt(0)}
+                  </AvatarFallback>
+                </Avatar>
+              </motion.div>
               <div>
                 <h1 className="text-4xl font-bold text-foreground mb-2">
-                  Welcome back, <span className="text-purple-600">{user?.name}</span>
+                  Welcome back, <span className="text-primary">{user?.name}</span>
                 </h1>
                 <p className="text-lg text-muted-foreground flex items-center">
-                  <Award className="w-5 h-5 mr-2 text-purple-600" />
+                  <Award className="w-5 h-5 mr-2 text-primary" />
                   Here's what's happening with your courses today
                 </p>
               </div>
             </div>
             <div className="mt-6 lg:mt-0 flex flex-col sm:flex-row gap-3">
-              <Button size="lg" asChild className="bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-700 hover:to-pink-700">
-                <Link href="/dashboard/tutor/courses/create">
-                  <Plus className="mr-2 h-5 w-5" /> 
-                  Create New Course
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" className="border-purple-200 text-purple-600 hover:bg-purple-50">
-                <BarChart3 className="mr-2 h-5 w-5" />
-                Analytics
-              </Button>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button size="lg" asChild className="bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-xl transition-all duration-300">
+                  <Link href="/dashboard/tutor/courses/create">
+                    <Plus className="mr-2 h-5 w-5" /> 
+                    Create New Course
+                  </Link>
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button size="lg" variant="outline" className="border-2 border-primary text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                  <BarChart3 className="mr-2 h-5 w-5" />
+                  Analytics
+                </Button>
+              </motion.div>
             </div>
           </div>
         </motion.div>
@@ -227,7 +306,7 @@ export default function TutorDashboard() {
 
         {/* Course Management Section */}
         <motion.div 
-          className="bg-card rounded-2xl border border-border/50 shadow-sm overflow-hidden"
+          className="bg-white rounded-2xl border border-border/50 shadow-sm overflow-hidden"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
@@ -236,17 +315,19 @@ export default function TutorDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-2xl font-bold flex items-center">
-                  <Target className="w-6 h-6 mr-2 text-purple-600" />
+                  <Target className="w-6 h-6 mr-2 text-primary" />
                   Your Courses
                 </h2>
                 <p className="text-muted-foreground">
                   Manage and track the performance of your courses
                 </p>
               </div>
-              <Button variant="ghost" size="sm" className="text-purple-600">
-                <Settings className="w-4 h-4 mr-2" />
-                Manage All
-              </Button>
+              <motion.div whileHover={{ scale: 1.02 }}>
+                <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/10">
+                  <Settings className="w-4 h-4 mr-2" />
+                  Manage All
+                </Button>
+              </motion.div>
             </div>
           </div>
 
@@ -269,17 +350,87 @@ export default function TutorDashboard() {
             </div>
             
             <TabsContent value="published" className="p-6">
-              <CourseList courses={filteredCourses} onStatusChange={handleStatusChange} />
+              <CourseList 
+          courses={filteredCourses} 
+          onStatusChange={handleStatusChange}
+          onRequestDeletion={handleRequestDeletion}
+        />
             </TabsContent>
             <TabsContent value="draft" className="p-6">
-              <CourseList courses={filteredCourses} onStatusChange={handleStatusChange} />
+              <CourseList 
+                courses={filteredCourses} 
+                onStatusChange={handleStatusChange}
+                onRequestDeletion={handleRequestDeletion}
+              />
             </TabsContent>
             <TabsContent value="archived" className="p-6">
-              <CourseList courses={filteredCourses} onStatusChange={handleStatusChange} />
+              <CourseList 
+                courses={filteredCourses} 
+                onStatusChange={handleStatusChange}
+                onRequestDeletion={handleRequestDeletion}
+              />
             </TabsContent>
           </Tabs>
         </motion.div>
       </div>
+
+      {/* Course Deletion Request Dialog */}
+      <Dialog open={deletionDialogOpen} onOpenChange={setDeletionDialogOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>Request Course Deletion</DialogTitle>
+            <DialogDescription>
+              Submit a request to delete "{selectedCourseForDeletion?.title}". 
+              An admin will review your request before the course and its videos are permanently deleted.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="deletion-reason">Reason for Deletion *</Label>
+              <Textarea
+                id="deletion-reason"
+                placeholder="Please explain why you want to delete this course..."
+                value={deletionReason}
+                onChange={(e) => setDeletionReason(e.target.value)}
+                className="mt-2"
+                rows={4}
+              />
+            </div>
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+              <div className="flex items-start space-x-2">
+                <div className="w-5 h-5 rounded-full bg-yellow-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span className="text-white text-xs font-bold">!</span>
+                </div>
+                <div className="text-sm text-yellow-800">
+                  <p className="font-medium mb-1">Important:</p>
+                  <ul className="list-disc list-inside space-y-1 text-xs">
+                    <li>This action cannot be undone once approved</li>
+                    <li>All course videos will be deleted from Bunny.net</li>
+                    <li>Student enrollments and progress will be removed</li>
+                    <li>Course reviews and ratings will be deleted</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button 
+              variant="outline" 
+              onClick={() => setDeletionDialogOpen(false)}
+              disabled={submittingDeletion}
+            >
+              Cancel
+            </Button>
+            <Button 
+              onClick={submitDeletionRequest}
+              disabled={submittingDeletion || !deletionReason.trim()}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {submittingDeletion ? 'Submitting...' : 'Submit Request'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -300,10 +451,17 @@ function StatsCard({
   trend?: string;
 }) {
   const colorClasses = {
-    blue: 'from-blue-50 to-blue-100 border-blue-200 text-blue-600 bg-blue-200',
-    green: 'from-green-50 to-green-100 border-green-200 text-green-600 bg-green-200',
-    yellow: 'from-yellow-50 to-yellow-100 border-yellow-200 text-yellow-600 bg-yellow-200',
-    purple: 'from-purple-50 to-purple-100 border-purple-200 text-purple-600 bg-purple-200'
+    blue: 'bg-blue-50 border-blue-200 text-blue-600',
+    green: 'bg-green-50 border-green-200 text-green-600',
+    yellow: 'bg-yellow-50 border-yellow-200 text-yellow-600',
+    purple: 'bg-purple-50 border-purple-200 text-purple-600'
+  };
+
+  const iconBgClasses = {
+    blue: 'bg-blue-100',
+    green: 'bg-green-100',
+    yellow: 'bg-yellow-100',
+    purple: 'bg-purple-100'
   };
 
   const textColors = {
@@ -314,36 +472,44 @@ function StatsCard({
   };
 
   return (
-    <Card className={`bg-gradient-to-br ${colorClasses[color]} hover:shadow-lg transition-all duration-300`}>
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className={`${colorClasses[color].split(' ').pop()} p-3 rounded-xl`}>
-            {icon}
+    <motion.div
+      whileHover={{ scale: 1.02, y: -2 }}
+      transition={{ duration: 0.3 }}
+    >
+      <Card className="bg-white border border-border/50 hover:shadow-lg transition-all duration-300 group">
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <motion.div 
+              className={`${iconBgClasses[color]} p-3 rounded-xl ${colorClasses[color]} group-hover:scale-110 transition-transform duration-300`}
+              whileHover={{ rotate: 5 }}
+            >
+              {icon}
+            </motion.div>
+            {trend && (
+              <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 font-medium">
+                <TrendingUp className="w-3 h-3 mr-1" />
+                {trend}
+              </Badge>
+            )}
           </div>
-          {trend && (
-            <Badge variant="outline" className={`${colorClasses[color].split(' ')[2]} border-current`}>
-              <TrendingUp className="w-3 h-3 mr-1" />
-              {trend}
-            </Badge>
-          )}
-        </div>
-        <div>
-          <p className={`${colorClasses[color].split(' ')[2]} font-medium text-sm uppercase tracking-wide`}>
-            {title}
-          </p>
-          <p className={`text-3xl font-bold ${textColors[color]} mb-1`}>
-            {value}
-          </p>
-          <p className={`${colorClasses[color].split(' ')[2]} text-sm`}>
-            {description}
-          </p>
-        </div>
-      </CardContent>
-    </Card>
+          <div>
+            <p className="text-muted-foreground font-medium text-sm uppercase tracking-wide mb-1">
+              {title}
+            </p>
+            <p className="text-3xl font-bold text-foreground mb-1">
+              {value}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {description}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }
 
-function CourseList({ courses, onStatusChange }: { courses: Course[], onStatusChange: (courseId: string, newStatus: CourseStatus) => void }) {
+function CourseList({ courses, onStatusChange, onRequestDeletion }: { courses: Course[], onStatusChange: (courseId: string, newStatus: CourseStatus) => void, onRequestDeletion?: (course: Course) => void }) {
   if (courses.length === 0) {
     return (
       <div className="text-center py-12">
@@ -370,21 +536,51 @@ function CourseList({ courses, onStatusChange }: { courses: Course[], onStatusCh
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: index * 0.1 }}
+          whileHover={{ y: -5 }}
         >
-          <Card className="group hover:shadow-xl transition-all duration-300 cursor-pointer border-border/50 overflow-hidden h-full">
-            <div className="relative">
-              <div className="aspect-video bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center">
-                <Play className="w-16 h-16 text-purple-400 group-hover:text-purple-600 transition-colors duration-300" />
+          <Card className="group hover:shadow-xl transition-all duration-300 cursor-pointer border-border/50 overflow-hidden h-full bg-white">
+            <div className="relative overflow-hidden">
+              <div className="aspect-video bg-slate-100 border-b border-border/30 relative">
+                {course.thumbnail ? (
+                  <img 
+                    src={course.thumbnail} 
+                    alt={course.title}
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    onError={(e) => {
+                      e.currentTarget.src = "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=225&fit=crop";
+                    }}
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
+                    <motion.div
+                      whileHover={{ scale: 1.1, rotate: 5 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <Play className="w-16 h-16 text-primary group-hover:text-primary/80 transition-colors duration-300" />
+                    </motion.div>
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-300 flex items-center justify-center">
+                  <motion.div
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    whileHover={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.3 }}
+                    className="bg-white/90 rounded-full p-3 shadow-lg"
+                  >
+                    <Play className="w-8 h-8 text-primary" />
+                  </motion.div>
+                </div>
               </div>
               <div className="absolute top-3 left-3">
                 <Badge 
-                  variant={course.status === 'published' ? 'default' : 'secondary'}
                   className={
-                    course.status === 'published' 
-                      ? 'bg-green-500 text-white' 
+                    course.status === 'published' || course.status === 'approved'
+                      ? 'bg-green-500 text-white shadow-sm' 
                       : course.status === 'draft'
-                      ? 'bg-yellow-500 text-white'
-                      : 'bg-gray-500 text-white'
+                      ? 'bg-yellow-500 text-white shadow-sm'
+                      : course.status === 'pending'
+                      ? 'bg-blue-500 text-white shadow-sm'
+                      : 'bg-gray-500 text-white shadow-sm'
                   }
                 >
                   {course.status}
@@ -393,9 +589,11 @@ function CourseList({ courses, onStatusChange }: { courses: Course[], onStatusCh
               <div className="absolute top-3 right-3">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="bg-white/90 hover:bg-white">
-                      <MoreHorizontal className="w-4 h-4" />
-                    </Button>
+                    <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                      <Button variant="ghost" size="sm" className="bg-white/90 hover:bg-white shadow-sm">
+                        <MoreHorizontal className="w-4 h-4" />
+                      </Button>
+                    </motion.div>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent>
                     <DropdownMenuItem asChild>
@@ -416,16 +614,25 @@ function CourseList({ courses, onStatusChange }: { courses: Course[], onStatusCh
                       <Settings className="w-4 h-4 mr-2" />
                       {course.status === 'published' ? 'Archive' : 'Publish'}
                     </DropdownMenuItem>
+                    {onRequestDeletion && (
+                      <DropdownMenuItem 
+                        onClick={() => onRequestDeletion(course)}
+                        className="text-red-600 hover:text-red-700"
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Request Deletion
+                      </DropdownMenuItem>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
             </div>
 
             <CardHeader className="pb-3">
-              <CardTitle className="line-clamp-2 group-hover:text-purple-600 transition-colors">
+              <CardTitle className="line-clamp-2 group-hover:text-primary transition-colors duration-300">
                 {course.title}
               </CardTitle>
-              <p className="text-sm text-muted-foreground line-clamp-2">
+              <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
                 {course.description}
               </p>
             </CardHeader>
@@ -449,8 +656,8 @@ function CourseList({ courses, onStatusChange }: { courses: Course[], onStatusCh
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pt-2">
-                <Badge variant="outline" className="text-purple-600 border-purple-200">
+              <div className="flex items-center justify-between pt-2 border-t border-border/30">
+                <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 font-medium">
                   {course.category}
                 </Badge>
                 <div className="text-2xl font-bold text-foreground">

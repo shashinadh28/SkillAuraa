@@ -26,6 +26,7 @@ export function useAuth() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [initialized, setInitialized] = useState(false);
+  const [fetchingUser, setFetchingUser] = useState(false);
 
   useEffect(() => {
     console.log("useAuth hook initialized");
@@ -68,6 +69,18 @@ export function useAuth() {
   }, []);
 
   const fetchUser = async (userId: string) => {
+    if (fetchingUser) {
+      console.log("Already fetching user, skipping...");
+      return;
+    }
+    
+    // Don't fetch if we already have this user
+    if (user && user.id === userId && !loading) {
+      console.log("User already loaded, skipping fetch");
+      return;
+    }
+    
+    setFetchingUser(true);
     try {
       console.log("Fetching user data for:", userId);
       const userDoc = await getDoc(doc(db, 'users', userId));
@@ -77,16 +90,52 @@ export function useAuth() {
         const userData = userDoc.data();
         setUser({ id: userId, ...userData } as User);
         localStorage.setItem('userId', userId);
+        
+        // Set authentication cookies when user is fetched
+        document.cookie = `user_role=${userData.role}; path=/;`;
+        document.cookie = `auth_token=true; path=/;`;
+
+        // If user is a tutor or admin, try to set Firebase Auth custom claims
+        if ((userData.role === 'tutor' || userData.role === 'admin') && userData.status === 'approved') {
+          try {
+            console.log('Setting custom claims for tutor/admin user...');
+            const response = await fetch('/api/auth/set-tutor-claims', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                uid: userId,
+                role: userData.role,
+              }),
+            });
+
+            if (response.ok) {
+              const result = await response.json();
+              console.log('Custom claims set successfully:', result.claims);
+            } else {
+              console.warn('Failed to set custom claims:', await response.text());
+            }
+          } catch (claimsError) {
+            console.warn('Error setting custom claims:', claimsError);
+            // Don't throw error here, as the user can still use the app
+          }
+        }
       } else {
         console.log("User document not found");
         setUser(null);
         localStorage.removeItem('userId');
+        
+        // Clear cookies if user not found
+        document.cookie = 'user_role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
+        document.cookie = 'auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
       }
     } catch (err) {
       console.error('Error fetching user data:', err);
       setError('Error fetching user data');
     } finally {
       setLoading(false);
+      setFetchingUser(false);
     }
   };
 
@@ -117,6 +166,11 @@ export function useAuth() {
       
       setUser({ id: firebaseUser.uid, ...userData } as User);
       localStorage.setItem('userId', firebaseUser.uid);
+      
+      // Set authentication cookies
+      document.cookie = `user_role=${role}; path=/;`;
+      document.cookie = `auth_token=true; path=/;`;
+      
       return firebaseUser.uid;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred during sign up');
@@ -163,6 +217,10 @@ export function useAuth() {
           setUser(updatedUser);
           localStorage.setItem('userId', firebaseUser.uid);
           
+          // Set authentication cookies
+          document.cookie = `user_role=${role}; path=/;`;
+          document.cookie = `auth_token=true; path=/;`;
+          
           return { 
             userId: firebaseUser.uid, 
             isNewUser: false,
@@ -174,6 +232,10 @@ export function useAuth() {
         // Role hasn't changed, return existing data
         setUser({ id: firebaseUser.uid, ...userData } as User);
         localStorage.setItem('userId', firebaseUser.uid);
+        
+        // Set authentication cookies
+        document.cookie = `user_role=${userData.role}; path=/;`;
+        document.cookie = `auth_token=true; path=/;`;
         
         return { 
           userId: firebaseUser.uid, 
@@ -199,6 +261,10 @@ export function useAuth() {
         
         setUser({ id: firebaseUser.uid, ...userData } as User);
         localStorage.setItem('userId', firebaseUser.uid);
+        
+        // Set authentication cookies
+        document.cookie = `user_role=${role}; path=/;`;
+        document.cookie = `auth_token=true; path=/;`;
         
         return { 
           userId: firebaseUser.uid, 
@@ -233,6 +299,15 @@ export function useAuth() {
       
       const { user: firebaseUser } = await signInWithEmailAndPassword(auth, email, password);
       await fetchUser(firebaseUser.uid);
+      
+      // Set authentication cookies after successful sign in
+      const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
+      if (userDoc.exists()) {
+        const userData = userDoc.data();
+        document.cookie = `user_role=${userData.role}; path=/;`;
+        document.cookie = `auth_token=true; path=/;`;
+      }
+      
       return firebaseUser.uid;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred during sign in');
@@ -249,6 +324,14 @@ export function useAuth() {
       console.log('Starting Google sign-in');
 
       const googleProvider = new GoogleAuthProvider();
+      
+      // Add custom parameters to prevent COOP issues
+      googleProvider.addScope('email');
+      googleProvider.addScope('profile');
+      googleProvider.setCustomParameters({
+        prompt: 'select_account'
+      });
+      
       const result = await signInWithPopup(auth, googleProvider);
       const { user: firebaseUser } = result;
       
@@ -267,6 +350,10 @@ export function useAuth() {
         
         setUser({ id: firebaseUser.uid, ...userData } as User);
         localStorage.setItem('userId', firebaseUser.uid);
+        
+        // Set authentication cookies
+        document.cookie = `user_role=${userData.role}; path=/;`;
+        document.cookie = `auth_token=true; path=/;`;
         
         return { 
           userId: firebaseUser.uid,
@@ -290,6 +377,10 @@ export function useAuth() {
         
         setUser({ id: firebaseUser.uid, ...userData } as User);
         localStorage.setItem('userId', firebaseUser.uid);
+        
+        // Set authentication cookies
+        document.cookie = `user_role=student; path=/;`;
+        document.cookie = `auth_token=true; path=/;`;
         
         return { 
           userId: firebaseUser.uid,
@@ -322,6 +413,10 @@ export function useAuth() {
       await firebaseSignOut(auth);
       setUser(null);
       localStorage.removeItem('userId');
+      
+      // Clear authentication cookies
+      document.cookie = 'user_role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
+      document.cookie = 'auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;';
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred during sign out');
       throw err;

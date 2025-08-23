@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useCourses } from '@/hooks/use-courses';
 import { useModules } from '@/hooks/use-modules';
 import { useQuizzes } from '@/hooks/use-quizzes';
+
 import { Course, Module, ModuleContent, Quiz, QuizQuestion } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import {
@@ -94,6 +95,7 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
     content: string;
     description?: string;
     videoFile: File | null;
+    assetId?: string;
   }>({
     moduleId: '',
     title: '',
@@ -101,6 +103,7 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
     content: '',
     description: '',
     videoFile: null,
+    assetId: undefined,
   });
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -136,6 +139,7 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
       setCourse(courseData);
       setModules(moduleData || []);
     } catch (error) {
+      console.error('Error loading course data:', error);
       toast.error('Failed to load course data');
       router.push('/dashboard/tutor/courses');
     } finally {
@@ -150,12 +154,14 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
         return;
       }
 
-      await createModule(params.courseId, {
+      const moduleId = await createModule(params.courseId, {
         ...newModule,
         order: modules.length,
       });
 
+      // Reload course data to get updated modules
       await loadCourseData();
+      
       setIsAddingModule(false);
       setNewModule({ title: '', description: '' });
       toast.success('Module added successfully');
@@ -165,46 +171,7 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
     }
   };
 
-  const handleVideoUpload = async (file: File) => {
-    if (!user || user.role !== 'tutor') {
-      throw new Error('Only tutors can upload videos.');
-    }
-    if (!file) throw new Error('No file selected.');
-    if (file.size > 1024 * 1024 * 500) { // 500MB limit
-      throw new Error('File size exceeds 500MB limit.');
-    }
-    const allowedTypes = ['video/mp4', 'video/webm', 'video/ogg'];
-    if (!allowedTypes.includes(file.type)) {
-      throw new Error('Invalid file type. Only MP4, WebM, and OGG are allowed.');
-    }
-    const fileRef = storageRef(storage, `videos/${params.courseId}/${Date.now()}_${file.name}`);
-    const uploadTask = uploadBytesResumable(fileRef, file);
-    return new Promise<string>((resolve, reject) => {
-      uploadTask.on(
-        'state_changed',
-        (snapshot) => {
-          setUploadProgress(Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100));
-        },
-        (error) => {
-          setUploadError(error.message);
-          setUploadProgress(null);
-          reject(error);
-        },
-        () => {
-          getDownloadURL(uploadTask.snapshot.ref)
-            .then((url) => {
-              setUploadProgress(null);
-              resolve(url);
-            })
-            .catch((err) => {
-              setUploadError(err.message);
-              setUploadProgress(null);
-              reject(err);
-            });
-        }
-      );
-    });
-  };
+
 
   const handleAddContent = async () => {
     try {
@@ -212,27 +179,25 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
         toast.error('Please fill in all required fields');
         return;
       }
-      let contentUrl = newContent.content;
-      if (newContent.type === 'video' && newContent.videoFile) {
-        setUploadError(null);
-        setUploadProgress(0);
-        try {
-          contentUrl = await handleVideoUpload(newContent.videoFile);
-        } catch (err: any) {
-          setUploadError(err.message || 'Video upload failed');
-          toast.error(err.message || 'Video upload failed');
-          return;
-        }
-      }
+      
       const contentData = {
         moduleId: selectedModule.id,
         title: newContent.title,
         type: newContent.type,
-        content: contentUrl,
+        content: newContent.content,
         order: selectedModule.contents?.length || 0,
         description: newContent.description,
       };
-      await addContent(params.courseId, selectedModule.id, contentData);
+      
+      // For video content, pass the assetId and embedUrl if available
+      if (newContent.type === 'video' && newContent.assetId) {
+        // For Bunny.net videos, newContent.content contains the embed URL
+        const embedUrl = newContent.content || `https://iframe.mediadelivery.net/embed/${process.env.NEXT_PUBLIC_BUNNY_STREAM_LIBRARY_ID}/${newContent.assetId}?autoplay=false`;
+        await addContent(params.courseId, selectedModule.id, contentData, newContent.assetId, embedUrl);
+      } else {
+        await addContent(params.courseId, selectedModule.id, contentData);
+      }
+      
       await loadCourseData();
       setIsAddingContent(false);
       setNewContent({
@@ -242,12 +207,11 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
         content: '',
         videoFile: null,
         description: '',
+        assetId: undefined,
       });
       toast.success('Content added successfully');
     } catch (error: any) {
       toast.error(error.message || 'Failed to add content');
-    } finally {
-      setUploadProgress(null);
     }
   };
 
@@ -318,16 +282,22 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
       setSubmissionStatus('submitting');
       setIsSubmitting(true);
       
-      // Check if the course has at least one module
+      // Basic validation before submission
+      
+      // 1. Check if the course has at least one module
       if (!modules || modules.length === 0) {
         toast.error('You must add at least one module before submitting for approval');
+        setSubmissionStatus('idle');
+        setIsSubmitting(false);
         return;
       }
       
-      // Check if all modules have at least one content item
+      // 2. Check if all modules have at least one content item
       const emptyModules = modules.filter(module => !module.contents || module.contents.length === 0);
       if (emptyModules.length > 0) {
         toast.error(`Module "${emptyModules[0].title}" has no content. All modules must have content.`);
+        setSubmissionStatus('idle');
+        setIsSubmitting(false);
         return;
       }
       
@@ -337,11 +307,11 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
       // Update course status to 'pending'
       await updateCourse(params.courseId, {
         status: 'pending',
-        modules: modules
+        updatedAt: new Date()
       });
       
       setSubmissionStatus('submitted');
-      toast.success('Course submitted for approval. You will be notified once it is reviewed.');
+      toast.success('Course submitted for approval! You will be notified once it is reviewed.');
       
       // Show success dialog for 2 seconds before redirecting
       setTimeout(() => {
@@ -357,15 +327,92 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
     }
   };
 
-  const handleThumbnailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const compressImage = (file: File, maxWidth: number = 800, maxHeight: number = 600, quality: number = 0.8): Promise<{file: File, dataUrl: string}> => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      
+      img.onload = () => {
+        // Calculate new dimensions
+        let { width, height } = img;
+        
+        if (width > height) {
+          if (width > maxWidth) {
+            height = (height * maxWidth) / width;
+            width = maxWidth;
+          }
+        } else {
+          if (height > maxHeight) {
+            width = (width * maxHeight) / height;
+            height = maxHeight;
+          }
+        }
+        
+        // Set canvas dimensions
+        canvas.width = width;
+        canvas.height = height;
+        
+        // Draw and compress
+        ctx?.drawImage(img, 0, 0, width, height);
+        
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              const compressedFile = new File([blob], file.name, {
+                type: 'image/jpeg',
+                lastModified: Date.now(),
+              });
+              
+              const reader = new FileReader();
+              reader.onload = () => {
+                resolve({
+                  file: compressedFile,
+                  dataUrl: reader.result as string
+                });
+              };
+              reader.readAsDataURL(compressedFile);
+            }
+          },
+          'image/jpeg',
+          quality
+        );
+      };
+      
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
+  const handleThumbnailChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.[0]) {
       const file = e.target.files[0];
-      setThumbnailFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setEditThumbnail(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+      
+      // Check file size
+      const fileSizeMB = file.size / (1024 * 1024);
+      console.log(`Original file size: ${fileSizeMB.toFixed(2)}MB`);
+      
+      if (fileSizeMB > 5) {
+        toast.error('Image file is too large. Please choose an image smaller than 5MB.');
+        return;
+      }
+      
+      try {
+        // Compress the image
+        const { file: compressedFile, dataUrl } = await compressImage(file);
+        const compressedSizeMB = compressedFile.size / (1024 * 1024);
+        
+        console.log(`Compressed file size: ${compressedSizeMB.toFixed(2)}MB`);
+        
+        setThumbnailFile(compressedFile);
+        setEditThumbnail(dataUrl);
+        
+        if (compressedSizeMB < fileSizeMB) {
+          toast.success(`Image compressed from ${fileSizeMB.toFixed(1)}MB to ${compressedSizeMB.toFixed(1)}MB`);
+        }
+      } catch (error) {
+        console.error('Error compressing image:', error);
+        toast.error('Failed to process image. Please try a different image.');
+      }
     }
   };
 
@@ -416,39 +463,60 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
               <span className="text-yellow-600 text-sm">You'll be notified when approved</span>
             </div>
           ) : course?.status === 'approved' ? (
-            <div className="flex items-center space-x-2 bg-green-100 px-4 py-2 rounded-md">
-              <span className="text-green-800">Approved</span>
+            <div className="space-y-4">
+              <div className="flex items-center space-x-2 bg-green-100 px-4 py-2 rounded-md">
+                <span className="text-green-800">✅ Course Approved</span>
+                <span className="text-green-600 text-sm">You can update content and add modules</span>
+              </div>
             </div>
           ) : (
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button 
-                  disabled={loading || !course || submissionStatus !== 'idle'}
-              >
-                  {submissionStatus === 'submitting' ? 'Submitting...' : 
-                   submissionStatus === 'submitted' ? 'Submitted!' : 
-                   'Submit for Approval'}
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Submit Course for Approval</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Are you sure you want to submit this course for approval? 
-                  Once submitted, you won't be able to make further changes until it's reviewed by an admin.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction 
-                  onClick={handleSubmitForApproval}
-                    disabled={submissionStatus !== 'idle'}
-                >
-                    {submissionStatus === 'submitting' ? 'Submitting...' : 'Submit'}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+            <div className="space-y-4">
+              {/* Course Readiness Indicator */}
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <h3 className="font-semibold text-blue-900 mb-2">Course Status</h3>
+                <div className="space-y-2 text-sm">
+                  <div className={`flex items-center space-x-2 ${modules && modules.length >= 1 ? 'text-green-700' : 'text-red-700'}`}>
+                    <span>{modules && modules.length >= 1 ? '✅' : '❌'}</span>
+                    <span>Has modules ({modules?.length || 0})</span>
+                  </div>
+                  <div className={`flex items-center space-x-2 ${modules && modules.every(m => m.contents && m.contents.length > 0) ? 'text-green-700' : 'text-red-700'}`}>
+                    <span>{modules && modules.every(m => m.contents && m.contents.length > 0) ? '✅' : '❌'}</span>
+                    <span>All modules have content</span>
+                  </div>
+                </div>
+              </div>
+              
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button 
+                    disabled={loading || !course || submissionStatus !== 'idle'}
+                    className="w-full"
+                  >
+                    {submissionStatus === 'submitting' ? 'Submitting...' : 
+                     submissionStatus === 'submitted' ? 'Submitted!' : 
+                     'Submit for Approval'}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Submit Course for Approval</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Are you sure you want to submit this course for approval? 
+                      Once submitted, you won't be able to make further changes until it's reviewed by an admin.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction 
+                      onClick={handleSubmitForApproval}
+                      disabled={submissionStatus !== 'idle'}
+                    >
+                      {submissionStatus === 'submitting' ? 'Submitting...' : 'Submit'}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           )}
         </div>
       </div>
@@ -629,10 +697,11 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
                               <div className="space-y-4">
                                 <VideoUpload
                                   courseId={params.courseId}
-                                  onUploadComplete={(url) => {
+                                  onUploadComplete={(videoId, playlistUrl) => {
                                         setNewContent({
                                           ...newContent,
-                                      content: url
+                                          content: playlistUrl || '',
+                                          assetId: videoId
                                     });
                                     setUploadError(null);
                                   }}

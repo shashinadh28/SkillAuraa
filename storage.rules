@@ -1,0 +1,54 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.admin == true ||
+         firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin');
+    }
+    
+    function isTutor() {
+      return isAuthenticated() && 
+        (request.auth.token.role == 'tutor' || 
+         request.auth.token.role == 'admin' ||
+         request.auth.token.tutor == true || 
+         request.auth.token.admin == true ||
+         firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['tutor', 'admin']);
+    }
+    
+    function isTutorOrAdmin() {
+      // Simplified check that only requires authentication and falls back to Firestore
+      return isAuthenticated() && 
+        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['tutor', 'admin'];
+    }
+    
+    // Allow tutors and admins to upload thumbnails
+    match /thumbnails/{allPaths=**} {
+      allow read: if true; // Anyone can read thumbnails
+      allow write: if isTutorOrAdmin(); // Use simplified function for better compatibility
+    }
+    
+    // Allow tutors and admins to upload videos
+    match /videos/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow write: if isTutorOrAdmin(); // Use simplified function for better compatibility
+    }
+    
+    // Allow users to upload profile pictures
+    match /profile-pictures/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAuthenticated() && 
+        (request.auth.uid == userId || isTutor() || isAdmin());
+    }
+    
+    // Default deny all other operations
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

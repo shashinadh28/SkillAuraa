@@ -55,6 +55,7 @@ export default function CreateCoursePage() {
   const { user } = useAuth();
   const { createCourse } = useCourses();
   const [thumbnail, setThumbnail] = useState<string | null>(null);
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<CourseForm>({
@@ -79,33 +80,135 @@ export default function CreateCoursePage() {
       toast.error('You must be logged in to create a course');
       return;
     }
+
+    // Validate user role
+    if (user.role !== 'tutor' && user.role !== 'admin') {
+      toast.error('Only tutors and admins can create courses. Please contact support if you believe this is an error.');
+      return;
+    }
+
+    // Validate user status
+    if (user.status !== 'approved') {
+      toast.error('Your tutor account is pending approval. Please wait for admin approval before creating courses.');
+      return;
+    }
   
     try {
       setIsLoading(true);
+      console.log('Creating course with user:', { id: user.id, role: user.role, status: user.status });
+      
       const courseId = await createCourse(user.id, {
         ...data,
-        status: 'pending',
-      }, thumbnail);
-  
-      console.log('Course ID:', courseId);
-  
-      toast.success('Course created successfully! It will be reviewed by our team.');
+        status: 'draft', // Create as draft first, not pending
+      }, thumbnail, thumbnailFile);
+
+      console.log('Course created successfully with ID:', courseId);
+
+      toast.success('Course created as draft! Add content and then submit for approval.');
       router.push(`/dashboard/tutor/courses/${courseId}/edit`);
-    } catch (error) {
-      toast.error('Failed to create course. Please try again.');
+    } catch (error: any) {
+      console.error('Course creation error:', error);
+      const errorMessage = error.message || 'Failed to create course. Please try again.';
+      
+      // Provide specific guidance based on error type
+      if (errorMessage.includes('Permission denied') || errorMessage.includes('unauthorized')) {
+        toast.error('Permission denied. Please sign out and sign back in, or contact support if the issue persists.');
+      } else if (errorMessage.includes('Authentication required')) {
+        toast.error('Authentication required. Please sign out and sign back in.');
+      } else {
+        toast.error(errorMessage);
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleThumbnailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const compressImage = (file: File, maxWidth: number = 800, maxHeight: number = 600, quality: number = 0.8): Promise<{file: File, dataUrl: string}> => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      
+      img.onload = () => {
+        // Calculate new dimensions
+        let { width, height } = img;
+        
+        if (width > height) {
+          if (width > maxWidth) {
+            height = (height * maxWidth) / width;
+            width = maxWidth;
+          }
+        } else {
+          if (height > maxHeight) {
+            width = (width * maxHeight) / height;
+            height = maxHeight;
+          }
+        }
+        
+        // Set canvas dimensions
+        canvas.width = width;
+        canvas.height = height;
+        
+        // Draw and compress
+        ctx?.drawImage(img, 0, 0, width, height);
+        
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              const compressedFile = new File([blob], file.name, {
+                type: 'image/jpeg',
+                lastModified: Date.now(),
+              });
+              
+              const reader = new FileReader();
+              reader.onload = () => {
+                resolve({
+                  file: compressedFile,
+                  dataUrl: reader.result as string
+                });
+              };
+              reader.readAsDataURL(compressedFile);
+            }
+          },
+          'image/jpeg',
+          quality
+        );
+      };
+      
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
+  const handleThumbnailChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.[0]) {
       const file = e.target.files[0];
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setThumbnail(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+      
+      // Check file size
+      const fileSizeMB = file.size / (1024 * 1024);
+      console.log(`Original file size: ${fileSizeMB.toFixed(2)}MB`);
+      
+      if (fileSizeMB > 5) {
+        toast.error('Image file is too large. Please choose an image smaller than 5MB.');
+        return;
+      }
+      
+      try {
+        // Compress the image
+        const { file: compressedFile, dataUrl } = await compressImage(file);
+        const compressedSizeMB = compressedFile.size / (1024 * 1024);
+        
+        console.log(`Compressed file size: ${compressedSizeMB.toFixed(2)}MB`);
+        
+        setThumbnailFile(compressedFile);
+        setThumbnail(dataUrl);
+        
+        if (compressedSizeMB < fileSizeMB) {
+          toast.success(`Image compressed from ${fileSizeMB.toFixed(1)}MB to ${compressedSizeMB.toFixed(1)}MB`);
+        }
+      } catch (error) {
+        console.error('Error compressing image:', error);
+        toast.error('Failed to process image. Please try a different image.');
+      }
     }
   };
 
@@ -249,7 +352,7 @@ export default function CreateCoursePage() {
               />
             </FormControl>
             <FormDescription>
-              Upload a high-quality image that represents your course (16:9 ratio recommended).
+              Upload a high-quality image (max 5MB). Large images will be automatically compressed to ensure fast loading. 16:9 ratio recommended.
             </FormDescription>
           </FormItem>
 

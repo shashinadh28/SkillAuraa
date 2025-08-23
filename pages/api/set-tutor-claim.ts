@@ -18,9 +18,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!uid) return res.status(400).json({ error: 'Missing uid' });
 
   try {
-    await admin.auth().setCustomUserClaims(uid, { role: 'tutor' });
+    await admin.auth().setCustomUserClaims(uid, { role: 'tutor', tutor: true });
     return res.status(200).json({ message: 'Tutor claim set successfully' });
   } catch (error) {
     return res.status(500).json({ error: (error as Error).message });
   }
-} 
+}

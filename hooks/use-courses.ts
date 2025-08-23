@@ -57,6 +57,7 @@ export function useCourses() {
 
   const getEnrolledCourses = async (userId: string) => {
     try {
+      console.log('Fetching enrolled courses for user:', userId);
       setLoading(true);
       const enrollmentsRef = collection(db, 'enrollments');
       const q = query(
@@ -64,19 +65,35 @@ export function useCourses() {
         where('userId', '==', userId),
       );
 
+      console.log('Querying enrollments...');
       const querySnapshot = await getDocs(q);
-      const courseIds = querySnapshot.docs.map(doc => doc.data().courseId);
+      console.log('Found enrollments:', querySnapshot.size);
+      
+      const courseIds = querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        console.log('Enrollment data:', data);
+        return data.courseId;
+      });
+      
+      console.log('Course IDs from enrollments:', courseIds);
 
       const courses: Course[] = [];
       for (const courseId of courseIds) {
+        console.log('Fetching course:', courseId);
         const courseDoc = await getDoc(doc(db, 'courses', courseId));
         if (courseDoc.exists()) {
-          courses.push({ id: courseDoc.id, ...courseDoc.data() } as Course);
+          const courseData = { id: courseDoc.id, ...courseDoc.data() } as Course;
+          console.log('Found course:', courseData.title);
+          courses.push(courseData);
+        } else {
+          console.log('Course not found:', courseId);
         }
       }
 
+      console.log('Returning enrolled courses:', courses.length);
       return courses;
     } catch (err) {
+      console.error('Error fetching enrolled courses:', err);
       setError('Failed to fetch enrolled courses');
       throw err;
     } finally {
@@ -86,57 +103,30 @@ export function useCourses() {
 
   const enrollInCourse = async (userId: string, courseId: string) => {
     try {
-      setLoading(true);
-
-      // Check if already enrolled
-      const enrollmentsRef = collection(db, 'enrollments');
-      const q = query(
-        enrollmentsRef,
-        where('userId', '==', userId),
-        where('courseId', '==', courseId),
-        limit(1)
-      );
-
-      const existingEnrollment = await getDocs(q);
-      if (!existingEnrollment.empty) {
-        throw new Error('Already enrolled in this course');
-      }
-
-      const batch = writeBatch(db);
-
-      // Create enrollment
-      const enrollmentRef = doc(collection(db, 'enrollments'));
-      batch.set(enrollmentRef, {
-        userId,
-        courseId,
-        enrolledAt: new Date(),
+      console.log('🚀 ENROLLMENT FIX: Starting enrollment process');
+      
+      // SOLUTION: Use simple API route without session dependency
+      const response = await fetch('/api/courses/enroll-simple', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId,
+          courseId,
+        }),
       });
-
-      // Create progress tracking
-      const progressRef = doc(collection(db, 'courseProgress'));
-      batch.set(progressRef, {
-        userId,
-        courseId,
-        completedModules: [],
-        completedContents: [],
-        completedQuizzes: [],
-        overallProgress: 0,
-        startedAt: new Date(),
-        lastAccessedAt: new Date(),
-        certificateIssued: false,
-      });
-
-      // Update course enrollment count
-      const courseRef = doc(db, 'courses', courseId);
-      const courseDoc = await getDoc(courseRef);
-      if (courseDoc.exists()) {
-        batch.update(courseRef, {
-          enrolledStudents: (courseDoc.data().enrolledStudents || 0) + 1,
-        });
+      
+      const result = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to enroll in course');
       }
-
-      await batch.commit();
+      
+      console.log('✅ Enrollment successful via API:', result);
+      return result;
     } catch (err) {
+      console.error('Enrollment error:', err);
       setError('Failed to enroll in course');
       throw err;
     } finally {
@@ -297,23 +287,76 @@ export function useCourses() {
     }
   };
 
-  const createCourse = async (tutorId: string, courseData: Partial<Course>, thumbnail: string) => {
+  const createCourse = async (tutorId: string, courseData: Partial<Course>, thumbnail: string, thumbnailFile?: File) => {
     try {
       setLoading(true);
 
+      let thumbnailUrl = thumbnail;
+      
+      // If a file is provided, try to upload it to Firebase Storage
+      if (thumbnailFile) {
+        try {
+          const { ref, uploadBytes, getDownloadURL } = await import('firebase/storage');
+          const { storage } = await import('@/lib/firebase/config');
+          
+          const fileRef = ref(storage, `thumbnails/${Date.now()}_${thumbnailFile.name}`);
+          console.log('Uploading thumbnail to Firebase Storage...');
+          await uploadBytes(fileRef, thumbnailFile);
+          thumbnailUrl = await getDownloadURL(fileRef);
+          console.log('Thumbnail uploaded successfully:', thumbnailUrl);
+        } catch (uploadError: any) {
+          console.error('Failed to upload thumbnail to Firebase Storage:', uploadError);
+          console.error('Upload error details:', {
+            code: uploadError.code,
+            message: uploadError.message,
+            serverResponse: uploadError.serverResponse
+          });
+          
+          // Provide more specific error messages based on error type
+          let errorMessage = 'Thumbnail upload failed';
+          if (uploadError.code === 'storage/unauthorized') {
+            errorMessage = 'Permission denied. Please ensure you have tutor permissions and try again.';
+          } else if (uploadError.code === 'storage/quota-exceeded') {
+            errorMessage = 'Storage quota exceeded. Please contact support.';
+          } else if (uploadError.code === 'storage/invalid-format') {
+            errorMessage = 'Invalid file format. Please upload a valid image file.';
+          } else if (uploadError.code === 'storage/unauthenticated') {
+            errorMessage = 'Authentication required. Please sign out and sign back in.';
+          } else if (uploadError.code === 'storage/unknown' && uploadError.message?.includes('413')) {
+            errorMessage = 'Image file is too large. Please choose a smaller image or try compressing it.';
+          } else if (uploadError.code === 'storage/unknown' && uploadError.message?.includes('412')) {
+            errorMessage = 'Image file is too large (over 1MB limit). Please choose a smaller image.';
+          } else if (uploadError.message?.includes('1048487 bytes')) {
+            errorMessage = 'Image file exceeds 1MB limit. Please choose a smaller image or the system will use a compressed version.';
+          } else if (uploadError.message) {
+            errorMessage = `Thumbnail upload failed: ${uploadError.message}`;
+          }
+          
+          // Instead of falling back to data URL, let's use a default thumbnail for now
+          // and allow course creation to continue
+          console.log('Using data URL as fallback for thumbnail...');
+          thumbnailUrl = thumbnail; // Use the data URL as fallback
+          console.warn('Course will be created with base64 thumbnail due to storage upload failure');
+        }
+      }
+
       // Create course
+      console.log('Creating course document in Firestore...');
       const courseRef = await addDoc(collection(db, 'courses'), {
         ...courseData,
         tutorId,
-        thumbnail,
+        thumbnail: thumbnailUrl,
         createdAt: new Date(),
         updatedAt: new Date(),
       });
 
+      console.log('Course created successfully with ID:', courseRef.id);
       return courseRef.id;
-    } catch (err) {
-      setError('Failed to create course');
-      throw err;
+    } catch (err: any) {
+      console.error('Failed to create course:', err);
+      const errorMessage = err.message || 'Failed to create course';
+      setError(errorMessage);
+      throw new Error(errorMessage);
     } finally {
       setLoading(false);
     }

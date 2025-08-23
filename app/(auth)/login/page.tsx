@@ -2,14 +2,13 @@
 
 import Link from 'next/link';
 import { LoginForm } from '@/components/forms/login-form';
-import { PopupAd } from '@/components/PopupAd';
+
 import { BookOpen, Users, Sparkles, Shield } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function LoginPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex">
-      <PopupAd />
       
       {/* Left Side - Branding and Features */}
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary/95 to-blue-700 relative overflow-hidden">
