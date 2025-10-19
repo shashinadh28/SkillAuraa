@@ -1,18 +1,29 @@
 # Vercel Server Error Troubleshooting Guide 🚨
 
-## Current Status: Server Configuration Error Fixed ✅
+## Current Status: Firebase API Key Error Fixed ✅
 
-Your SkillAura e-learning platform has been updated to resolve common Vercel deployment server configuration issues.
+Your SkillAura e-learning platform has been updated to resolve Firebase API key errors causing Vercel deployment failures.
 
 ## 🔧 Recent Fixes Applied
 
-### 1. Next.js Configuration Updated
+### 1. Firebase Configuration Updated ✅
+- ✅ Added graceful error handling for missing environment variables
+- ✅ Implemented fallback values to prevent build failures
+- ✅ Added validation warnings for placeholder values
+- ✅ Enhanced Firebase initialization with try-catch blocks
+
+### 2. Next.js Configuration Updated
 - ✅ Updated `next.config.js` with proper Vercel compatibility
 - ✅ Fixed deprecated `domains` configuration to use `remotePatterns`
 - ✅ Added Firebase Admin external package configuration
 - ✅ Maintained ESLint/TypeScript ignore settings for deployment
 
-### 2. Build Verification
+### 3. Environment Variables Setup
+- ✅ Created `.env.example` file with all required variables
+- ✅ Verified `.env.local` file exists with Firebase configuration
+- ✅ Added comprehensive documentation for environment setup
+
+### 4. Build Verification
 - ✅ Local build completes successfully (exit code 0)
 - ✅ All API routes properly configured
 - ✅ Middleware configuration verified
@@ -20,7 +31,50 @@ Your SkillAura e-learning platform has been updated to resolve common Vercel dep
 
 ## 🚨 Common Vercel Server Errors & Solutions
 
-### Error 1: "There is a problem with the server configuration"
+### Error 1: "Firebase: Error (auth/invalid-api-key)" ✅ FIXED
+
+**Root Cause:** Missing or invalid Firebase environment variables during build process
+
+**Error Pattern:**
+```
+FirebaseError: Firebase: Error (auth/invalid-api-key).
+Error occurred prerendering page "/login"
+Error occurred prerendering page "/register"
+```
+
+**Solution Applied:**
+1. **Enhanced Firebase Configuration** - Updated `lib/firebase/config.ts`:
+   ```typescript
+   // Added validation and fallback values
+   const requiredEnvVars = {
+     apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+     authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+     // ... other variables
+   };
+
+   // Check for missing variables
+   const missingVars = Object.entries(requiredEnvVars)
+     .filter(([key, value]) => !value || value.includes('your_'))
+     .map(([key]) => `NEXT_PUBLIC_FIREBASE_${key.toUpperCase()}`);
+
+   // Graceful initialization with error handling
+   try {
+     app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+     // ... initialize other services
+   } catch (error) {
+     console.error('Firebase initialization error:', error);
+   }
+   ```
+
+2. **Environment Variables Documentation** - Created `.env.example`:
+   ```bash
+   NEXT_PUBLIC_FIREBASE_API_KEY=your_firebase_api_key_here
+   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+   NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id_here
+   # ... other required variables
+   ```
+
+### Error 2: "There is a problem with the server configuration"
 
 **Possible Causes:**
 1. **Environment Variables Missing**

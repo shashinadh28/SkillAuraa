@@ -1,0 +1,866 @@
+03:12:52.001 Running build in Washington, D.C., USA (East) – iad1
+03:12:52.002 Build machine configuration: 2 cores, 8 GB
+03:12:52.043 Cloning github.com/shashinadh28/SkillAuraa (Branch: main, Commit: 1f1ab56)
+03:12:52.167 Previous build caches not available
+03:12:52.604 Cloning completed: 561.000ms
+03:12:52.983 Running "vercel build"
+03:12:53.375 Vercel CLI 48.2.9
+03:12:53.757 Installing dependencies...
+03:12:57.907 npm warn deprecated sourcemap-codec@1.4.8: Please use @jridgewell/sourcemap-codec instead
+03:12:58.194 npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+03:12:58.240 npm warn deprecated rollup-plugin-terser@7.0.2: This package has been deprecated and is no longer maintained. Please use @rollup/plugin-terser
+03:12:58.923 npm warn deprecated workbox-cacheable-response@6.6.0: workbox-background-sync@6.6.0
+03:12:59.270 npm warn deprecated workbox-google-analytics@6.6.0: It is not compatible with newer versions of GA starting with v4, as long as you are using GAv3 it should be ok, but the package is not longer being maintained
+03:12:59.786 npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+03:13:00.020 npm warn deprecated glob@7.1.7: Glob versions prior to v9 are no longer supported
+03:13:00.050 npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+03:13:02.376 npm warn deprecated @humanwhocodes/object-schema@2.0.3: Use @eslint/object-schema instead
+03:13:02.451 npm warn deprecated @humanwhocodes/config-array@0.11.14: Use @eslint/config-array instead
+03:13:04.133 npm warn deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+03:13:04.339 npm warn deprecated source-map@0.8.0-beta.0: The work that was done in this beta branch won't be included in future versions
+03:13:07.909 npm warn deprecated eslint@8.49.0: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+03:13:20.454 
+03:13:20.455 added 1179 packages in 26s
+03:13:20.456 
+03:13:20.456 280 packages are looking for funding
+03:13:20.456   run `npm fund` for details
+03:13:20.569 Detected Next.js version: 13.5.11
+03:13:20.571 Running "npm run build"
+03:13:20.681 
+03:13:20.682 > skillaura-elearning@2.0.0 build
+03:13:20.682 > next build
+03:13:20.682 
+03:13:21.215 Attention: Next.js now collects completely anonymous telemetry regarding usage.
+03:13:21.216 This information is used to shape Next.js' roadmap and prioritize features.
+03:13:21.217 You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+03:13:21.217 https://nextjs.org/telemetry
+03:13:21.217 
+03:13:21.292    Creating an optimized production build ...
+03:13:52.761  ✓ Compiled successfully
+03:13:52.763    Skipping validation of types
+03:13:52.763    Skipping linting
+03:13:53.076    Collecting page data ...
+03:13:55.828    Generating static pages (0/31) ...
+03:13:56.585 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:56.586     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:56.586     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:56.588     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:56.593     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:56.594     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:56.594     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:56.594     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:56.594     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:56.595     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:56.595     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:56.595   code: 'auth/invalid-api-key',
+03:13:56.599   customData: { appName: '[DEFAULT]' }
+03:13:56.600 }
+03:13:56.600 
+03:13:56.600 Error occurred prerendering page "/_not-found". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:56.601 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:56.605     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:56.606     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:56.606     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:56.607     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:56.607     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:56.607     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:56.607     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:56.608     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:56.608     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:56.608     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:56.761 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:56.762     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:56.762     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:56.762     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:56.763     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:56.763     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:56.763     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:56.763     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:56.763     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:56.764     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:56.764     at 24393 (/vercel/path0/.next/server/app/(auth)/admin-login/page.js:1:2959) {
+03:13:56.764   code: 'auth/invalid-api-key',
+03:13:56.764   customData: { appName: '[DEFAULT]' }
+03:13:56.764 }
+03:13:56.765 
+03:13:56.765 Error occurred prerendering page "/admin-login". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:56.765 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:56.765     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:56.766     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:56.766     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:56.766     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:56.766     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:56.766     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:56.767     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:56.767     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:56.773     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:56.773     at 24393 (/vercel/path0/.next/server/app/(auth)/admin-login/page.js:1:2959)
+03:13:56.999 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.000     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.001     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.001     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.002     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.002     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.002     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.002     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.002     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.003     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.003     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.003   code: 'auth/invalid-api-key',
+03:13:57.004   customData: { appName: '[DEFAULT]' }
+03:13:57.004 }
+03:13:57.004 
+03:13:57.004 Error occurred prerendering page "/forgot-password". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.004 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.005     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.007     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.007     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.007     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.007     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.008     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.008     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.008     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.008     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.009     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.142 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.143     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.143     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.143     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.143     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.144     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.144     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.144     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.144     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.144     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.144     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.145   code: 'auth/invalid-api-key',
+03:13:57.145   customData: { appName: '[DEFAULT]' }
+03:13:57.145 }
+03:13:57.145 
+03:13:57.145 Error occurred prerendering page "/login". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.146 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.146     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.146     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.146     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.146     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.146     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.147     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.147     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.147     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.147     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.147     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.235 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.235     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.235     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.236     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.236     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.236     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.236     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.236     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.236     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.236     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.236     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.236   code: 'auth/invalid-api-key',
+03:13:57.236   customData: { appName: '[DEFAULT]' }
+03:13:57.236 }
+03:13:57.236 
+03:13:57.236 Error occurred prerendering page "/register". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.236 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.236     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.236     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.236     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.236     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.236     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.237     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.237     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.237     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.237     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.237     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.237 
+   Generating static pages (7/31) 
+03:13:57.318 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.318     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.319     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.328     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.328     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.328     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.328     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.328     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.328     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.328     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.328     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.328   code: 'auth/invalid-api-key',
+03:13:57.328   customData: { appName: '[DEFAULT]' }
+03:13:57.328 }
+03:13:57.328 
+03:13:57.328 Error occurred prerendering page "/reset-password". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.328 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.328     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.329     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.329     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.329     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.329     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.329     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.329     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.329     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.329     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.329     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.401 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.401     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.401     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.401     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.402     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.402     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.402     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.402     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.402     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.402     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.402     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.402   code: 'auth/invalid-api-key',
+03:13:57.402   customData: { appName: '[DEFAULT]' }
+03:13:57.402 }
+03:13:57.402 
+03:13:57.402 Error occurred prerendering page "/complete-profile". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.402 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.402     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.402     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.402     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.402     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.402     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.402     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.403     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.403     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.403     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.403     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.439 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.439     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.439     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.439     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.439     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.439     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.440     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.440     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.440     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.440     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.440     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.440   code: 'auth/invalid-api-key',
+03:13:57.440   customData: { appName: '[DEFAULT]' }
+03:13:57.440 }
+03:13:57.440 
+03:13:57.440 Error occurred prerendering page "/courses". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.440 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.440     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.440     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.440     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.440     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.440     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.440     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.440     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.440     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.440     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.440     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.537 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.537     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.537     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.537     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.538     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.538     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.538     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.538     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.538     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.538     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.539     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.539   code: 'auth/invalid-api-key',
+03:13:57.540   customData: { appName: '[DEFAULT]' }
+03:13:57.540 }
+03:13:57.540 
+03:13:57.540 Error occurred prerendering page "/dashboard/admin/announcements". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.540 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.540     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.540     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.540     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.540     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.540     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.540     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.540     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.540     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.540     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.540     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.581 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.581     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.581     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.581     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.581     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.581     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.581     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.581     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.592     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.592     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.592     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.592   code: 'auth/invalid-api-key',
+03:13:57.592   customData: { appName: '[DEFAULT]' }
+03:13:57.592 }
+03:13:57.592 
+03:13:57.592 Error occurred prerendering page "/dashboard/admin/courses/approval". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.592 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.592     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.592     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.592     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.592     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.592     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.593     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.593     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.593     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.593     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.593     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.644 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.644     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.644     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.644     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.645     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.645     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.645     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.645     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.645     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.645     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.646     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.646   code: 'auth/invalid-api-key',
+03:13:57.646   customData: { appName: '[DEFAULT]' }
+03:13:57.646 }
+03:13:57.646 
+03:13:57.646 Error occurred prerendering page "/dashboard/admin/courses/deletion". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.646 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.646     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.646     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.647     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.647     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.647     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.647     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.647     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.647     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.647     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.647     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.673 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.673     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.673     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.673     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.674     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.674     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.674     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.674     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.674     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.674     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.674     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.674   code: 'auth/invalid-api-key',
+03:13:57.674   customData: { appName: '[DEFAULT]' }
+03:13:57.674 }
+03:13:57.674 
+03:13:57.674 Error occurred prerendering page "/dashboard/admin/courses". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.674 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.674     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.675     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.675     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.675     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.675     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.675     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.675     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.675     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.675     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.675     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.778 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.779     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.780     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.781     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.781     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.781     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.781     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.782     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.782     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.782     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.783     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.783   code: 'auth/invalid-api-key',
+03:13:57.785   customData: { appName: '[DEFAULT]' }
+03:13:57.785 }
+03:13:57.785 
+03:13:57.785 Error occurred prerendering page "/dashboard/admin/moderation". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.786 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.786     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.786     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.786     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.786     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.787     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.787     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.787     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.787     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.788     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.788     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.788 
+   Generating static pages (15/31) 
+03:13:57.817 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.818     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.818     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.818     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.818     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.818     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.818     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.818     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.818     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.818     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.818     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.818   code: 'auth/invalid-api-key',
+03:13:57.818   customData: { appName: '[DEFAULT]' }
+03:13:57.818 }
+03:13:57.818 
+03:13:57.818 Error occurred prerendering page "/dashboard/admin". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.819 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.819     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.819     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.819     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.819     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.819     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.819     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.819     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.819     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.819     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.819     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.885 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.885     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.886     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.886     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.886     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.890     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.894     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.894     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.894     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.894     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.895     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.895   code: 'auth/invalid-api-key',
+03:13:57.895   customData: { appName: '[DEFAULT]' }
+03:13:57.895 }
+03:13:57.895 
+03:13:57.895 Error occurred prerendering page "/dashboard/admin/tutors". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.895 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.895     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.895     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.895     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.895     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.895     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.895     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.895     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.895     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.895     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.895     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.948 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.948     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.948     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.948     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.948     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.948     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.949     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.949     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.949     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.949     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.949     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.949   code: 'auth/invalid-api-key',
+03:13:57.949   customData: { appName: '[DEFAULT]' }
+03:13:57.949 }
+03:13:57.949 
+03:13:57.949 Error occurred prerendering page "/dashboard/admin/settings". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:57.950 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.950     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.950     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.950     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.950     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.950     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.950     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.950     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.950     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.950     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.950     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:57.988 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:57.988     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:57.988     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:57.988     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:57.988     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:57.989     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:57.989     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:57.989     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:57.989     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:57.989     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:57.989     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:57.989   code: 'auth/invalid-api-key',
+03:13:57.989   customData: { appName: '[DEFAULT]' }
+03:13:57.989 }
+03:13:58.018 
+03:13:58.018 Error occurred prerendering page "/dashboard/admin/tutors/performance". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:58.018 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.018     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.018     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.018     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.018     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.019     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.019     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.019     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.019     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.019     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.019     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:58.053 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.054     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.054     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.054     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.055     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.055     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.055     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.055     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.055     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.056     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.056     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:58.056   code: 'auth/invalid-api-key',
+03:13:58.056   customData: { appName: '[DEFAULT]' }
+03:13:58.056 }
+03:13:58.056 
+03:13:58.056 Error occurred prerendering page "/dashboard/admin/users". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:58.057 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.057     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.057     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.057     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.058     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.058     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.058     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.058     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.058     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.058     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.058     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:58.107 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.108     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.108     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.108     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.108     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.108     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.108     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.108     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.108     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.108     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.108     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:58.108   code: 'auth/invalid-api-key',
+03:13:58.108   customData: { appName: '[DEFAULT]' }
+03:13:58.108 }
+03:13:58.108 
+03:13:58.108 Error occurred prerendering page "/dashboard/student/certificates". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:58.108 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.108     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.108     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.109     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.109     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.109     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.109     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.109     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.109     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.109     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.109     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:58.138 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.149     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.149     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.150     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.150     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.150     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.150     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.150     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.150     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.150     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.150     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:58.150   code: 'auth/invalid-api-key',
+03:13:58.150   customData: { appName: '[DEFAULT]' }
+03:13:58.150 }
+03:13:58.150 
+03:13:58.150 Error occurred prerendering page "/dashboard/student/courses". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:58.150 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.150     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.150     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.150     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.150     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.156     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.156     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.156     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.156     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.156     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.156     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:58.179 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.179     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.179     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.179     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.180     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.180     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.180     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.180     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.180     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.180     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.181     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:58.181   code: 'auth/invalid-api-key',
+03:13:58.181   customData: { appName: '[DEFAULT]' }
+03:13:58.181 }
+03:13:58.198 
+03:13:58.198 Error occurred prerendering page "/dashboard/student". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:58.198 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.198     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.198     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.198     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.198     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.198     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.198     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.198     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.199     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.199     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.199     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:58.199 
+   Generating static pages (23/31) 
+03:13:58.222 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.222     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.222     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.222     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.222     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.222     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.222     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.223     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.223     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.223     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.223     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:58.223   code: 'auth/invalid-api-key',
+03:13:58.223   customData: { appName: '[DEFAULT]' }
+03:13:58.224 }
+03:13:58.235 
+03:13:58.236 Error occurred prerendering page "/dashboard/student/profile". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:58.236 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.236     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.236     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.236     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.236     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.236     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.236     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.236     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.236     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.236     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.236     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:58.262 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.262     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.262     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.263     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.263     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.263     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.263     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.263     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.264     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.264     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.264     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:58.264   code: 'auth/invalid-api-key',
+03:13:58.264   customData: { appName: '[DEFAULT]' }
+03:13:58.264 }
+03:13:58.322 
+03:13:58.323 Error occurred prerendering page "/dashboard/tutor/courses/create". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:58.323 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.323     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.323     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.323     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.323     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.323     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.323     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.324     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.324     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.324     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.324     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:58.359 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.359     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.359     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.360     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.360     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.360     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.360     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.360     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.360     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.361     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.361     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:58.361   code: 'auth/invalid-api-key',
+03:13:58.361   customData: { appName: '[DEFAULT]' }
+03:13:58.361 }
+03:13:58.361 
+03:13:58.362 Error occurred prerendering page "/dashboard/tutor". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:58.362 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.362     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.362     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.362     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.362     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.363     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.363     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.363     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.363     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.363     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.363     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:58.416 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.416     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.426     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.426     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.426     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.426     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.426     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.426     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.426     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.426     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.426     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:58.426   code: 'auth/invalid-api-key',
+03:13:58.426   customData: { appName: '[DEFAULT]' }
+03:13:58.426 }
+03:13:58.427 
+03:13:58.427 Error occurred prerendering page "/dashboard/tutor/profile". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:58.427 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.427     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.427     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.427     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.427     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.427     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.427     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.427     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.427     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.427     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.427     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:58.461 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.462     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.462     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.462     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.462     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.462     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.462     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.462     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.462     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.462     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.462     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:58.463   code: 'auth/invalid-api-key',
+03:13:58.463   customData: { appName: '[DEFAULT]' }
+03:13:58.463 }
+03:13:58.463 
+03:13:58.463 Error occurred prerendering page "/profile". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:58.463 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.463     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.463     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.463     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.464     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.464     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.464     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.464     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.464     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.464     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.464     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:58.698 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.699     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.699     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.699     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.699     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.700     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.700     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.700     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.700     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.700     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.700     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:58.700   code: 'auth/invalid-api-key',
+03:13:58.701   customData: { appName: '[DEFAULT]' }
+03:13:58.701 }
+03:13:58.701 
+03:13:58.701 Error occurred prerendering page "/". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:58.701 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.701     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.703     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.703     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.703     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.703     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.703     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.703     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.704     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.704     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.704     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:58.731 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.731     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.731     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.732     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.732     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.732     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.732     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.732     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.732     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.732     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.733     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:58.733   code: 'auth/invalid-api-key',
+03:13:58.733   customData: { appName: '[DEFAULT]' }
+03:13:58.733 }
+03:13:58.733 
+03:13:58.733 Error occurred prerendering page "/settings". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:58.733 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.734     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.734     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.734     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.734     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.734     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.734     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.734     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.734     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.734     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.734     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:58.838 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.838     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.839     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.839     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.839     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.839     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.839     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.839     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.839     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.839     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.840     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134) {
+03:13:58.840   code: 'auth/invalid-api-key',
+03:13:58.840   customData: { appName: '[DEFAULT]' }
+03:13:58.840 }
+03:13:58.840 
+03:13:58.840 Error occurred prerendering page "/tutor-rejected". Read more: https://nextjs.org/docs/messages/prerender-error
+03:13:58.840 FirebaseError: Firebase: Error (auth/invalid-api-key).
+03:13:58.841     at createErrorInternal (/vercel/path0/.next/server/chunks/855.js:412:723)
+03:13:58.841     at _assert (/vercel/path0/.next/server/chunks/855.js:412:783)
+03:13:58.841     at Component.instanceFactory (/vercel/path0/.next/server/chunks/855.js:1237:446)
+03:13:58.841     at Provider.getOrInitializeService (/vercel/path0/.next/server/chunks/855.js:188:2950)
+03:13:58.841     at Provider.initialize (/vercel/path0/.next/server/chunks/855.js:188:2266)
+03:13:58.841     at initializeAuth (/vercel/path0/.next/server/chunks/855.js:832:214)
+03:13:58.842     at getAuth (/vercel/path0/.next/server/chunks/855.js:1237:1284)
+03:13:58.842     at 16968 (/vercel/path0/.next/server/chunks/3498.js:77:10076)
+03:13:58.842     at __webpack_require__ (/vercel/path0/.next/server/webpack-runtime.js:1:161)
+03:13:58.842     at 33304 (/vercel/path0/.next/server/chunks/3498.js:77:134)
+03:13:58.863 
+ ✓ Generating static pages (31/31) 
+03:13:58.867 
+03:13:58.867 > Export encountered errors on following paths:
+03:13:58.867 	/(auth)/admin-login/page: /admin-login
+03:13:58.868 	/(auth)/forgot-password/page: /forgot-password
+03:13:58.868 	/(auth)/login/page: /login
+03:13:58.868 	/(auth)/register/page: /register
+03:13:58.868 	/(auth)/reset-password/page: /reset-password
+03:13:58.868 	/_not-found
+03:13:58.868 	/complete-profile/page: /complete-profile
+03:13:58.869 	/courses/page: /courses
+03:13:58.869 	/dashboard/admin/announcements/page: /dashboard/admin/announcements
+03:13:58.870 	/dashboard/admin/courses/approval/page: /dashboard/admin/courses/approval
+03:13:58.870 	/dashboard/admin/courses/deletion/page: /dashboard/admin/courses/deletion
+03:13:58.870 	/dashboard/admin/courses/page: /dashboard/admin/courses
+03:13:58.870 	/dashboard/admin/moderation/page: /dashboard/admin/moderation
+03:13:58.870 	/dashboard/admin/page: /dashboard/admin
+03:13:58.870 	/dashboard/admin/settings/page: /dashboard/admin/settings
+03:13:58.870 	/dashboard/admin/tutors/page: /dashboard/admin/tutors
+03:13:58.871 	/dashboard/admin/tutors/performance/page: /dashboard/admin/tutors/performance
+03:13:58.871 	/dashboard/admin/users/page: /dashboard/admin/users
+03:13:58.871 	/dashboard/student/certificates/page: /dashboard/student/certificates
+03:13:58.871 	/dashboard/student/courses/page: /dashboard/student/courses
+03:13:58.871 	/dashboard/student/page: /dashboard/student
+03:13:58.871 	/dashboard/student/profile/page: /dashboard/student/profile
+03:13:58.872 	/dashboard/tutor/courses/create/page: /dashboard/tutor/courses/create
+03:13:58.872 	/dashboard/tutor/page: /dashboard/tutor
+03:13:58.872 	/dashboard/tutor/profile/page: /dashboard/tutor/profile
+03:13:58.872 	/page: /
+03:13:58.872 	/profile/page: /profile
+03:13:58.872 	/settings/page: /settings
+03:13:58.872 	/tutor-rejected/page: /tutor-rejected
+03:13:58.946 Error: Command "npm run build" exited with 1
