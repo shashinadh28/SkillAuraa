@@ -255,7 +255,7 @@ export default function TutorDashboard() {
             </div>
             <div className="mt-6 lg:mt-0 flex flex-col sm:flex-row gap-3">
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                <Button size="default" sm:size="lg" asChild className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-xl transition-all duration-300">
+                <Button size="lg" asChild className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-xl transition-all duration-300">
                   <Link href="/dashboard/tutor/courses/create">
                     <Plus className="mr-2 h-4 w-4 sm:h-5 sm:w-5" /> 
                     Create New Course
@@ -263,7 +263,7 @@ export default function TutorDashboard() {
                 </Button>
               </motion.div>
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                <Button size="default" sm:size="lg" variant="outline" className="w-full sm:w-auto border-2 border-primary text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                <Button size="lg" variant="outline" className="w-full sm:w-auto border-2 border-primary text-primary hover:bg-primary hover:text-white transition-all duration-300">
                   <BarChart3 className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                   Analytics
                 </Button>
