@@ -8,6 +8,7 @@ declare module 'next-auth' {
       name: string
       role: string
       image?: string
+      profileCompleted?: boolean
     }
   }
 
@@ -17,11 +18,13 @@ declare module 'next-auth' {
     name: string
     role: string
     image?: string
+    profileCompleted?: boolean
   }
 }
 
 declare module 'next-auth/jwt' {
   interface JWT {
     role: string
+    profileCompleted: boolean
   }
 }

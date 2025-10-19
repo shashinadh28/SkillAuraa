@@ -9,6 +9,22 @@ export interface User {
   role: UserRole;
   skills?: string[];
   avatar?: string;
+  profilePhoto?: string;
+  phone?: string;
+  dateOfBirth?: Date;
+  country?: string;
+  city?: string;
+  bio?: string;
+  website?: string;
+  linkedIn?: string;
+  twitter?: string;
+  github?: string;
+  education?: string;
+  experience?: string;
+  interests?: string[];
+  preferredLanguage?: string;
+  timezone?: string;
+  profileCompleted?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

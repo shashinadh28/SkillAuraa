@@ -35,15 +35,18 @@ import {
   Heart,
   Eye,
   Calendar,
-  MapPin
+  MapPin,
+  Search
 } from "lucide-react";
 import { Header } from "@/components/Header";
 import Footer from "@/components/layouts/Footer";
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCourses } from '@/hooks/use-courses';
 import { Course } from '@/types/course';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
   Card,
   CardContent,
@@ -345,7 +348,18 @@ const CategoryCard = ({ icon, title, courses, color }: { icon: React.ReactNode, 
 export default function HomePage() {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [courses, setCourses] = useState<Course[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
   const { getAllCourses, loading, error } = useCourses();
+  const router = useRouter();
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchTerm.trim()) {
+      router.push(`/courses?search=${encodeURIComponent(searchTerm.trim())}`);
+    } else {
+      router.push('/courses');
+    }
+  };
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -372,7 +386,7 @@ export default function HomePage() {
       name: "Sarah Johnson",
       role: "Full Stack Developer",
       company: "Google",
-      content: "MoonGlade transformed my career completely. The courses are incredibly well-structured and the instructors are industry experts.",
+      content: "SkillAura transformed my career completely. The courses are incredibly well-structured and the instructors are industry experts.",
       image: "https://i.pravatar.cc/150?img=1",
       rating: 5
     },
@@ -422,12 +436,48 @@ export default function HomePage() {
   ];
 
   const categories = [
-    { icon: <Code className="w-8 h-8" />, title: "Development", courses: "2,500+", color: "blue" },
-    { icon: <Briefcase className="w-8 h-8" />, title: "Business", courses: "1,800+", color: "green" },
-    { icon: <Paintbrush className="w-8 h-8" />, title: "Design", courses: "1,200+", color: "purple" },
-    { icon: <TrendingUp className="w-8 h-8" />, title: "Marketing", courses: "950+", color: "red" },
-    { icon: <BarChart3 className="w-8 h-8" />, title: "Data Science", courses: "750+", color: "yellow" },
-    { icon: <Smartphone className="w-8 h-8" />, title: "Mobile Development", courses: "650+", color: "pink" }
+    { 
+      icon: <Code className="w-8 h-8" />, 
+      title: "Development", 
+      courses: "2,500+ courses", 
+      color: "blue",
+      bgImage: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=400&h=300&fit=crop&crop=center"
+    },
+    { 
+      icon: <Briefcase className="w-8 h-8" />, 
+      title: "Business", 
+      courses: "1,800+ courses", 
+      color: "green",
+      bgImage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=300&fit=crop&crop=center"
+    },
+    { 
+      icon: <Paintbrush className="w-8 h-8" />, 
+      title: "Design", 
+      courses: "1,200+ courses", 
+      color: "purple",
+      bgImage: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&h=300&fit=crop&crop=center"
+    },
+    { 
+      icon: <TrendingUp className="w-8 h-8" />, 
+      title: "Marketing", 
+      courses: "950+ courses", 
+      color: "red",
+      bgImage: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=300&fit=crop&crop=center"
+    },
+    { 
+      icon: <BarChart3 className="w-8 h-8" />, 
+      title: "Data Science", 
+      courses: "750+ courses", 
+      color: "yellow",
+      bgImage: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=300&fit=crop&crop=center"
+    },
+    { 
+      icon: <Smartphone className="w-8 h-8" />, 
+      title: "Mobile Development", 
+      courses: "650+ courses", 
+      color: "pink",
+      bgImage: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=400&h=300&fit=crop&crop=center"
+    }
   ];
 
   const stats = [
@@ -444,63 +494,145 @@ export default function HomePage() {
       {/* Hero Section - Updated according to Figma design */}
       <section className="bg-slate-50 section-padding overflow-hidden border-b border-border/50 relative">
         {/* Background Badge */}
-        <div className="absolute top-8 left-1/2 transform -translate-x-1/2">
-          <Badge className="bg-primary/10 text-primary border border-primary/20 text-sm px-6 py-2 rounded-full font-semibold backdrop-blur-sm">
+        <div className="absolute top-4 sm:top-8 left-1/2 transform -translate-x-1/2 z-10">
+          <Badge className="bg-primary/10 text-primary border border-primary/20 text-xs sm:text-sm px-3 sm:px-6 py-1.5 sm:py-2 rounded-full font-semibold backdrop-blur-sm">
             ⭐ Join 57M+ learners worldwide
           </Badge>
         </div>
 
-        <div className="container mx-auto container-padding pt-16">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
+        <div className="container mx-auto container-padding pt-12 sm:pt-2">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
             <motion.div
               initial={{ opacity: 0, x: -50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8 }}
-              className="space-y-8"
+              className="space-y-6"
             >
-              <div className="space-y-6">
-                <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-foreground leading-[1.1]">
-                  Ready to Start Your{" "}
-                  <span className="text-primary">
+              <div className="space-y-4">
+                <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-foreground leading-[1.1] tracking-tight font-poppins">
+                  <span className="font-black bg-gradient-to-r from-foreground via-foreground to-primary bg-clip-text text-transparent" style={{ fontWeight: 700 }}>Ready to Start Your{" "}</span>
+                  <span className="text-primary font-black bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent animate-pulse" style={{ fontWeight: 700 }}>
                     Learning Journey?
                   </span>
                 </h1>
                 
-                <p className="text-xl md:text-2xl text-muted-foreground leading-relaxed max-w-2xl">
+                <p className="text-lg md:text-xl text-muted-foreground/80 leading-relaxed max-w-2xl font-normal">
                   Transform your career with world-class courses from industry experts.{" "}
                   <br />
-                  <span className="font-bold text-primary">Start learning today!</span>
+                  <span className="text-foreground font-medium">Start learning today!</span>
                 </p>
               </div>
               
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/auth/register">
-                  <Button size="lg" className="bg-primary hover:bg-primary/90 text-white text-lg px-8 py-4 h-14 font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300">
-                    <PlayCircle className="w-5 h-5 mr-3" />
-                    Get Started Free
+              {/* Search Bar */}
+              <motion.form
+                onSubmit={handleSearch}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
+                className="relative max-w-2xl"
+              >
+                <div className="relative">
+                  <Search className="absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 sm:w-5 sm:h-5" />
+                  <Input
+                    type="text"
+                    placeholder="What do you want to learn today?"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 sm:pl-12 pr-20 sm:pr-32 py-2.5 sm:py-3 h-10 sm:h-12 text-sm sm:text-base bg-white border-2 border-border/30 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 shadow-lg transition-all duration-300"
+                  />
+                  <Button
+                    type="submit"
+                    className="absolute right-1.5 sm:right-2 top-1/2 transform -translate-y-1/2 bg-primary hover:bg-primary/90 text-white px-3 sm:px-5 py-1.5 sm:py-2 h-7 sm:h-8 text-xs sm:text-sm rounded-lg font-semibold transition-all duration-300"
+                  >
+                    Search
                   </Button>
+                </div>
+              </motion.form>
+              
+              <div className="flex flex-col sm:flex-row gap-3 w-full">
+                <Link href="/auth/register" className="w-full sm:w-auto">
+                  <motion.div
+                    whileHover={{ 
+                      scale: 1.05,
+                      boxShadow: "0 20px 40px rgba(59, 130, 246, 0.3)"
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                    className="w-full sm:w-auto"
+                  >
+                    <Button size="lg" className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white text-sm sm:text-base px-4 sm:px-6 py-2.5 sm:py-3 h-10 sm:h-12 font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 group relative overflow-hidden">
+                      <motion.div
+                        className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-20 transition-opacity duration-300"
+                        initial={false}
+                        animate={{ x: ["-100%", "100%"] }}
+                        transition={{ 
+                          repeat: Infinity, 
+                          duration: 2, 
+                          ease: "linear",
+                          repeatDelay: 3
+                        }}
+                      />
+                      <PlayCircle className="w-3 h-3 sm:w-4 sm:h-4 mr-2 group-hover:animate-pulse" />
+                      <span className="relative z-10">Get Started Free</span>
+                      <motion.div
+                        className="absolute right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                        animate={{ x: [0, 5, 0] }}
+                        transition={{ repeat: Infinity, duration: 1.5 }}
+                      >
+                        ✨
+                      </motion.div>
+                    </Button>
+                  </motion.div>
                 </Link>
-                <Link href="/courses">
-                  <Button size="lg" variant="outline" className="border-2 border-primary text-primary hover:bg-primary hover:text-white text-lg px-8 py-4 h-14 font-semibold rounded-lg transition-all duration-300">
-                    <BookOpen className="w-5 h-5 mr-3" />
-                    Browse Courses
-                  </Button>
+                <Link href="/courses" className="w-full sm:w-auto">
+                  <motion.div
+                    whileHover={{ 
+                      scale: 1.05,
+                      boxShadow: "0 20px 40px rgba(59, 130, 246, 0.3)"
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                    className="w-full sm:w-auto"
+                  >
+                    <Button size="lg" className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white text-sm sm:text-base px-4 sm:px-6 py-2.5 sm:py-3 h-10 sm:h-12 font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 group relative overflow-hidden">
+                      <motion.div
+                        className="absolute inset-0 bg-gradient-to-r from-green-500 to-blue-500 opacity-0 group-hover:opacity-20 transition-opacity duration-300"
+                        initial={false}
+                        animate={{ x: ["-100%", "100%"] }}
+                        transition={{ 
+                          repeat: Infinity, 
+                          duration: 2.5, 
+                          ease: "linear",
+                          repeatDelay: 4
+                        }}
+                      />
+                      <BookOpen className="w-4 h-4 mr-2 group-hover:animate-bounce" />
+                      <span className="relative z-10">Browse Courses</span>
+                      <motion.div
+                        className="absolute right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                        animate={{ rotate: [0, 360] }}
+                        transition={{ repeat: Infinity, duration: 2 }}
+                      >
+                        📚
+                      </motion.div>
+                    </Button>
+                  </motion.div>
                 </Link>
               </div>
 
               {/* Trust Indicators */}
-              <div className="flex items-center space-x-8 pt-8">
+              <div className="flex items-center space-x-6 pt-4">
                 <div className="flex items-center space-x-2">
-                  <CheckCircle className="w-5 h-5 text-green-500" />
-                  <span className="text-sm text-muted-foreground font-medium">30-Day Money Back Guarantee</span>
+                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  <span className="text-xs text-muted-foreground font-medium">30-Day Money Back Guarantee</span>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Award className="w-5 h-5 text-blue-500" />
-                  <span className="text-sm text-muted-foreground font-medium">Lifetime Access</span>
+                  <Award className="w-4 h-4 text-blue-500" />
+                  <span className="text-xs text-muted-foreground font-medium">Lifetime Access</span>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Users className="w-5 h-5 text-purple-500" />
-                  <span className="text-sm text-muted-foreground font-medium">Expert Support</span>
+                  <Users className="w-4 h-4 text-purple-500" />
+                  <span className="text-xs text-muted-foreground font-medium">Expert Support</span>
                 </div>
               </div>
             </motion.div>
@@ -516,11 +648,11 @@ export default function HomePage() {
                 {/* Main Hero Image */}
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-border/20">
                   <img 
-                    src="/images/MoonGlade_Hero.webp" 
+                    src="/images/skill_aura.webp" 
                     alt="Learning Journey" 
                     className="w-full h-auto object-cover"
                     onError={(e) => {
-                      e.currentTarget.src = "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=400&fit=crop";
+                      e.currentTarget.src = "/images/skill_aura.webp";
                     }}
                   />
                   
@@ -719,8 +851,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Categories Section - Updated according to Figma design */}
-      <section id="categories" className="section-padding bg-white">
+      {/* Categories Section - Updated to match the provided design */}
+      <section id="categories" className="section-padding bg-gray-50">
         <div className="container mx-auto container-padding">
           <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -728,10 +860,10 @@ export default function HomePage() {
               viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-4xl md:text-5xl font-black mb-6 text-foreground">
-              Top <span className="text-primary">Categories</span>
+            <h2 className="text-4xl md:text-5xl font-black mb-6 text-gray-900">
+              Top <span className="text-blue-600">Categories</span>
             </h2>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
               Choose from hundreds of courses in the most in-demand skills
             </p>
           </motion.div>
@@ -745,45 +877,40 @@ export default function HomePage() {
               viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
             >
-                <div className="bg-white border border-border/20 rounded-2xl p-6 text-center group cursor-pointer shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 relative overflow-hidden">
-                  {/* Background overlay based on category */}
-                  <div className="absolute inset-0 opacity-5 group-hover:opacity-10 transition-opacity duration-300">
-                    <div className={`w-full h-full ${
-                      category.title === 'Development' ? 'bg-blue-500' :
-                      category.title === 'Business' ? 'bg-green-500' :
-                      category.title === 'Design' ? 'bg-purple-500' :
-                      category.title === 'Marketing' ? 'bg-orange-500' :
-                      category.title === 'Data Science' ? 'bg-yellow-500' :
-                      'bg-pink-500'
-                    }`}></div>
+                <div className="relative rounded-2xl overflow-hidden group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 aspect-[4/3]">
+                  {/* Background Image */}
+                  <div 
+                    className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                    style={{ backgroundImage: `url(${category.bgImage})` }}
+                  >
+                    {/* Dark overlay */}
+                    <div className="absolute inset-0 bg-black/50 group-hover:bg-black/40 transition-all duration-300"></div>
                   </div>
                   
-                  <motion.div 
-                    className={`w-20 h-20 mx-auto mb-6 rounded-2xl flex items-center justify-center transition-all duration-300 ${
-                      category.title === 'Development' ? 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white' :
-                      category.title === 'Business' ? 'bg-green-50 text-green-600 group-hover:bg-green-600 group-hover:text-white' :
-                      category.title === 'Design' ? 'bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white' :
-                      category.title === 'Marketing' ? 'bg-orange-50 text-orange-600 group-hover:bg-orange-600 group-hover:text-white' :
-                      category.title === 'Data Science' ? 'bg-yellow-50 text-yellow-600 group-hover:bg-yellow-600 group-hover:text-white' :
-                      'bg-pink-50 text-pink-600 group-hover:bg-pink-600 group-hover:text-white'
-                    }`}
-                    whileHover={{ rotate: 10, scale: 1.1 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <div className="text-3xl">
-                      {category.icon}
+                  {/* Content */}
+                  <div className="relative z-10 p-6 h-full flex flex-col justify-between text-white">
+                    {/* Icon */}
+                    <div className="flex justify-start">
+                      <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center group-hover:bg-white/30 transition-all duration-300">
+                        <div className="text-white text-xl">
+                          {category.icon}
+                        </div>
+                      </div>
                     </div>
-                  </motion.div>
-                  
-                  <h3 className="font-bold text-xl mb-3 text-foreground group-hover:text-primary transition-colors duration-300">
-                    {category.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground font-semibold">
-                    {category.courses} courses
-                  </p>
+                    
+                    {/* Title and Course Count */}
+                    <div className="text-left">
+                      <h3 className="font-bold text-xl mb-2 text-white group-hover:text-white transition-colors duration-300">
+                        {category.title}
+                      </h3>
+                      <p className="text-sm text-white/90 font-medium">
+                        {category.courses}
+                      </p>
+                    </div>
+                  </div>
                   
                   {/* Hover indicator */}
-                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-primary transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
+                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-blue-600 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
                 </div>
               </motion.div>
             ))}
@@ -873,7 +1000,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Why Choose MoonGlade Section - Updated according to Figma design */}
+      {/* Why Choose SkillAura Section - Updated according to Figma design */}
       <section className="section-padding bg-white">
         <div className="container mx-auto container-padding">
           <motion.div
@@ -883,7 +1010,7 @@ export default function HomePage() {
             className="text-center mb-16"
           >
             <h2 className="text-4xl md:text-5xl font-black mb-6 text-foreground">
-              Why Choose <span className="text-primary">MoonGlade</span>?
+              Why Choose <span className="text-primary">SkillAura</span>?
             </h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
               We provide everything you need to succeed in your learning journey
@@ -905,9 +1032,12 @@ export default function HomePage() {
                   {/* Featured image for this section */}
                   <div className="w-full h-40 mb-6 rounded-xl overflow-hidden bg-blue-100 flex items-center justify-center">
                     <img 
-                      src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&h=160&fit=crop&crop=center" 
+                      src="/images/skill_aura.webp" 
                       alt="Learn at your own pace"
                       className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.src = "/images/skill_aura.webp";
+                      }}
                     />
                   </div>
                   
@@ -1036,7 +1166,7 @@ export default function HomePage() {
               Student <span className="text-primary">Success Stories</span>
             </h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Join millions of learners who have transformed their careers with MoonGlade
+              Join millions of learners who have transformed their careers with SkillAura
             </p>
           </motion.div>
 
@@ -1106,9 +1236,10 @@ export default function HomePage() {
                 </Button>
               </Link>
               <Link href="/courses">
-                <Button size="lg" variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-primary text-lg px-8 py-4 h-14 font-semibold rounded-lg transition-all duration-300 hover:scale-105 min-w-[200px]">
+                <Button size="lg" className="bg-white text-primary hover:bg-white/90 text-lg px-8 py-4 h-14 font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 min-w-[200px]">
                   <BookOpen className="w-5 h-5 mr-3" />
                   Browse Courses
+                  <ArrowRight className="w-5 h-5 ml-3" />
                 </Button>
               </Link>
             </motion.div>
@@ -1163,7 +1294,7 @@ export default function HomePage() {
         <motion.div
           animate={{ 
             scale: [1, 1.1, 1],
-            rotate: [0, 5, 0]
+            rotate: [0, -5, 0]
           }}
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
           className="absolute top-1/2 left-10 w-12 h-12 bg-white/10 rounded-full flex items-center justify-center backdrop-blur-sm hidden lg:flex"

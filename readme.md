@@ -1,4 +1,4 @@
-# E-Learning Platform
+# SkillAura E-Learning Platform
 
 A comprehensive e-learning platform built with Next.js 13+, TypeScript, Tailwind CSS, and Firebase.
 
@@ -24,7 +24,7 @@ A comprehensive e-learning platform built with Next.js 13+, TypeScript, Tailwind
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd E-Learning
+   cd SkillAura
    ```
 
 2. **Install dependencies**
@@ -133,4 +133,4 @@ This project is licensed under the MIT License.
 
 ## 🆘 Support
 
-For support, please check the documentation or create an issue in the repository. 
+For support, please check the documentation or create an issue in the repository.

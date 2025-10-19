@@ -139,7 +139,6 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
       setCourse(courseData);
       setModules(moduleData || []);
     } catch (error) {
-      console.error('Error loading course data:', error);
       toast.error('Failed to load course data');
       router.push('/dashboard/tutor/courses');
     } finally {
@@ -154,14 +153,12 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
         return;
       }
 
-      const moduleId = await createModule(params.courseId, {
+      await createModule(params.courseId, {
         ...newModule,
         order: modules.length,
       });
 
-      // Reload course data to get updated modules
       await loadCourseData();
-      
       setIsAddingModule(false);
       setNewModule({ title: '', description: '' });
       toast.success('Module added successfully');
@@ -189,11 +186,9 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
         description: newContent.description,
       };
       
-      // For video content, pass the assetId and embedUrl if available
+      // For video content, pass the assetId if available
       if (newContent.type === 'video' && newContent.assetId) {
-        // For Bunny.net videos, newContent.content contains the embed URL
-        const embedUrl = newContent.content || `https://iframe.mediadelivery.net/embed/${process.env.NEXT_PUBLIC_BUNNY_STREAM_LIBRARY_ID}/${newContent.assetId}?autoplay=false`;
-        await addContent(params.courseId, selectedModule.id, contentData, newContent.assetId, embedUrl);
+        await addContent(params.courseId, selectedModule.id, contentData, newContent.assetId);
       } else {
         await addContent(params.courseId, selectedModule.id, contentData);
       }
@@ -307,7 +302,7 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
       // Update course status to 'pending'
       await updateCourse(params.courseId, {
         status: 'pending',
-        updatedAt: new Date()
+        modules: modules
       });
       
       setSubmissionStatus('submitted');
@@ -327,92 +322,15 @@ export default function EditCoursePage({ params }: { params: { courseId: string 
     }
   };
 
-  const compressImage = (file: File, maxWidth: number = 800, maxHeight: number = 600, quality: number = 0.8): Promise<{file: File, dataUrl: string}> => {
-    return new Promise((resolve) => {
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      const img = new Image();
-      
-      img.onload = () => {
-        // Calculate new dimensions
-        let { width, height } = img;
-        
-        if (width > height) {
-          if (width > maxWidth) {
-            height = (height * maxWidth) / width;
-            width = maxWidth;
-          }
-        } else {
-          if (height > maxHeight) {
-            width = (width * maxHeight) / height;
-            height = maxHeight;
-          }
-        }
-        
-        // Set canvas dimensions
-        canvas.width = width;
-        canvas.height = height;
-        
-        // Draw and compress
-        ctx?.drawImage(img, 0, 0, width, height);
-        
-        canvas.toBlob(
-          (blob) => {
-            if (blob) {
-              const compressedFile = new File([blob], file.name, {
-                type: 'image/jpeg',
-                lastModified: Date.now(),
-              });
-              
-              const reader = new FileReader();
-              reader.onload = () => {
-                resolve({
-                  file: compressedFile,
-                  dataUrl: reader.result as string
-                });
-              };
-              reader.readAsDataURL(compressedFile);
-            }
-          },
-          'image/jpeg',
-          quality
-        );
-      };
-      
-      img.src = URL.createObjectURL(file);
-    });
-  };
-
-  const handleThumbnailChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleThumbnailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.[0]) {
       const file = e.target.files[0];
-      
-      // Check file size
-      const fileSizeMB = file.size / (1024 * 1024);
-      console.log(`Original file size: ${fileSizeMB.toFixed(2)}MB`);
-      
-      if (fileSizeMB > 5) {
-        toast.error('Image file is too large. Please choose an image smaller than 5MB.');
-        return;
-      }
-      
-      try {
-        // Compress the image
-        const { file: compressedFile, dataUrl } = await compressImage(file);
-        const compressedSizeMB = compressedFile.size / (1024 * 1024);
-        
-        console.log(`Compressed file size: ${compressedSizeMB.toFixed(2)}MB`);
-        
-        setThumbnailFile(compressedFile);
-        setEditThumbnail(dataUrl);
-        
-        if (compressedSizeMB < fileSizeMB) {
-          toast.success(`Image compressed from ${fileSizeMB.toFixed(1)}MB to ${compressedSizeMB.toFixed(1)}MB`);
-        }
-      } catch (error) {
-        console.error('Error compressing image:', error);
-        toast.error('Failed to process image. Please try a different image.');
-      }
+      setThumbnailFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setEditThumbnail(reader.result as string);
+      };
+      reader.readAsDataURL(file);
     }
   };
 

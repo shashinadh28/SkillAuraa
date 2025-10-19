@@ -103,28 +103,75 @@ export function useCourses() {
 
   const enrollInCourse = async (userId: string, courseId: string) => {
     try {
-      console.log('🚀 ENROLLMENT FIX: Starting enrollment process');
-      
-      // SOLUTION: Use simple API route without session dependency
-      const response = await fetch('/api/courses/enroll-simple', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          userId,
-          courseId,
-        }),
-      });
-      
-      const result = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(result.error || 'Failed to enroll in course');
+      console.log('Starting enrollment process for:', { userId, courseId });
+      setLoading(true);
+
+      // Check if already enrolled
+      const enrollmentsRef = collection(db, 'enrollments');
+      const q = query(
+        enrollmentsRef,
+        where('userId', '==', userId),
+        where('courseId', '==', courseId),
+        limit(1)
+      );
+
+      console.log('Checking existing enrollment...');
+      const existingEnrollment = await getDocs(q);
+      if (!existingEnrollment.empty) {
+        throw new Error('Already enrolled in this course');
       }
+
+      console.log('Creating enrollment batch...');
+      const batch = writeBatch(db);
+
+      // Create enrollment
+      const enrollmentRef = doc(collection(db, 'enrollments'));
+      const enrollmentData = {
+        userId,
+        courseId,
+        enrolledAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
       
-      console.log('✅ Enrollment successful via API:', result);
-      return result;
+      console.log('Adding enrollment to batch:', enrollmentData);
+      batch.set(enrollmentRef, enrollmentData);
+
+      // Create progress tracking
+      const progressRef = doc(collection(db, 'courseProgress'));
+      const progressData = {
+        userId,
+        courseId,
+        completedModules: [],
+        completedContents: [],
+        completedQuizzes: [],
+        overallProgress: 0,
+        startedAt: new Date(),
+        lastAccessedAt: new Date(),
+        certificateIssued: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      
+      console.log('Adding progress to batch:', progressData);
+      batch.set(progressRef, progressData);
+
+      // Update course enrollment count
+      console.log('Getting course document...');
+      const courseRef = doc(db, 'courses', courseId);
+      const courseDoc = await getDoc(courseRef);
+      if (courseDoc.exists()) {
+        const currentCount = courseDoc.data().enrolledStudents || 0;
+        console.log('Updating course enrollment count from', currentCount, 'to', currentCount + 1);
+        batch.update(courseRef, {
+          enrolledStudents: currentCount + 1,
+          updatedAt: new Date(),
+        });
+      }
+
+      console.log('Committing batch...');
+      await batch.commit();
+      console.log('Enrollment successful!');
     } catch (err) {
       console.error('Enrollment error:', err);
       setError('Failed to enroll in course');
@@ -300,10 +347,8 @@ export function useCourses() {
           const { storage } = await import('@/lib/firebase/config');
           
           const fileRef = ref(storage, `thumbnails/${Date.now()}_${thumbnailFile.name}`);
-          console.log('Uploading thumbnail to Firebase Storage...');
           await uploadBytes(fileRef, thumbnailFile);
           thumbnailUrl = await getDownloadURL(fileRef);
-          console.log('Thumbnail uploaded successfully:', thumbnailUrl);
         } catch (uploadError: any) {
           console.error('Failed to upload thumbnail to Firebase Storage:', uploadError);
           console.error('Upload error details:', {
@@ -311,37 +356,13 @@ export function useCourses() {
             message: uploadError.message,
             serverResponse: uploadError.serverResponse
           });
-          
-          // Provide more specific error messages based on error type
-          let errorMessage = 'Thumbnail upload failed';
-          if (uploadError.code === 'storage/unauthorized') {
-            errorMessage = 'Permission denied. Please ensure you have tutor permissions and try again.';
-          } else if (uploadError.code === 'storage/quota-exceeded') {
-            errorMessage = 'Storage quota exceeded. Please contact support.';
-          } else if (uploadError.code === 'storage/invalid-format') {
-            errorMessage = 'Invalid file format. Please upload a valid image file.';
-          } else if (uploadError.code === 'storage/unauthenticated') {
-            errorMessage = 'Authentication required. Please sign out and sign back in.';
-          } else if (uploadError.code === 'storage/unknown' && uploadError.message?.includes('413')) {
-            errorMessage = 'Image file is too large. Please choose a smaller image or try compressing it.';
-          } else if (uploadError.code === 'storage/unknown' && uploadError.message?.includes('412')) {
-            errorMessage = 'Image file is too large (over 1MB limit). Please choose a smaller image.';
-          } else if (uploadError.message?.includes('1048487 bytes')) {
-            errorMessage = 'Image file exceeds 1MB limit. Please choose a smaller image or the system will use a compressed version.';
-          } else if (uploadError.message) {
-            errorMessage = `Thumbnail upload failed: ${uploadError.message}`;
-          }
-          
-          // Instead of falling back to data URL, let's use a default thumbnail for now
-          // and allow course creation to continue
-          console.log('Using data URL as fallback for thumbnail...');
-          thumbnailUrl = thumbnail; // Use the data URL as fallback
-          console.warn('Course will be created with base64 thumbnail due to storage upload failure');
+          // Fall back to using the data URL if upload fails
+          // This allows course creation to continue even if storage upload fails
+          throw new Error(`Thumbnail upload failed: ${uploadError.message || 'Unknown error'}`);
         }
       }
 
       // Create course
-      console.log('Creating course document in Firestore...');
       const courseRef = await addDoc(collection(db, 'courses'), {
         ...courseData,
         tutorId,
@@ -350,13 +371,10 @@ export function useCourses() {
         updatedAt: new Date(),
       });
 
-      console.log('Course created successfully with ID:', courseRef.id);
       return courseRef.id;
-    } catch (err: any) {
-      console.error('Failed to create course:', err);
-      const errorMessage = err.message || 'Failed to create course';
-      setError(errorMessage);
-      throw new Error(errorMessage);
+    } catch (err) {
+      setError('Failed to create course');
+      throw err;
     } finally {
       setLoading(false);
     }

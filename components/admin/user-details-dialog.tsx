@@ -50,6 +50,7 @@ interface UserData {
   createdAt: Date;
   lastLogin?: Date;
   profileImage?: string;
+  profilePhoto?: string;
   // Extended registration information
   phone?: string;
   dateOfBirth?: Date;
@@ -259,7 +260,7 @@ export function UserDetailsDialog({ user, open, onOpenChange }: UserDetailsDialo
           <DialogTitle className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-full overflow-hidden">
               <img 
-                src={user.profileImage || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=6366f1&color=ffffff`} 
+                src={user.profilePhoto || user.profileImage || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=6366f1&color=ffffff`} 
                 alt={user.name}
                 className="w-full h-full object-cover"
               />

@@ -11,7 +11,7 @@ export default async function RootLayout({
         <div className="flex flex-col min-h-screen">
           <header className="border-b">
             <div className="container flex h-16 items-center">
-              <div className="font-bold">Moonglade Learning Platform</div>
+              <div className="font-bold">SkillAura Learning Platform</div>
             </div>
           </header>
           <div className="flex-grow relative">
@@ -19,11 +19,11 @@ export default async function RootLayout({
           </div>
           <footer className="border-t py-6">
             <div className="container text-center text-sm">
-              © {new Date().getFullYear()} Moonglade Learning Platform
+              © {new Date().getFullYear()} SkillAura Learning Platform
             </div>
           </footer>
         </div>
       </body>
     </html>
   )
-} 
+}

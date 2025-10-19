@@ -21,7 +21,7 @@ async function addAdmin() {
   const adminData = {
     name: "admin", // The admin username
     password: "admin123", // The admin password (consider using a more secure one)
-    email: "admin@moonglade.com",
+    email: "admin@skillaura.com",
     role: "admin",
     status: "approved",
     createdAt: new Date(),

@@ -292,68 +292,68 @@ export default function AdminCoursesPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-3 sm:p-6 space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
         <div>
-          <h1 className="text-2xl font-bold">Course Management</h1>
-          <p className="text-gray-600 mt-1">Manage all courses on the platform</p>
+          <h1 className="text-xl sm:text-2xl font-bold">Course Management</h1>
+          <p className="text-gray-600 mt-1 text-sm sm:text-base">Manage all courses on the platform</p>
         </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Total Courses</p>
-                <p className="text-2xl font-bold">{stats.total}</p>
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Total Courses</p>
+                <p className="text-lg sm:text-2xl font-bold">{stats.total}</p>
               </div>
-              <BookOpen className="w-8 h-8 text-blue-500" />
+              <BookOpen className="w-6 h-6 sm:w-8 sm:h-8 text-blue-500" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Published</p>
-                <p className="text-2xl font-bold">{stats.published}</p>
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Published</p>
+                <p className="text-lg sm:text-2xl font-bold">{stats.published}</p>
               </div>
-              <BookOpen className="w-8 h-8 text-green-500" />
+              <BookOpen className="w-6 h-6 sm:w-8 sm:h-8 text-green-500" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Pending</p>
-                <p className="text-2xl font-bold">{stats.pending}</p>
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Pending</p>
+                <p className="text-lg sm:text-2xl font-bold">{stats.pending}</p>
               </div>
-              <BookOpen className="w-8 h-8 text-yellow-500" />
+              <BookOpen className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-500" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Draft</p>
-                <p className="text-2xl font-bold">{stats.draft}</p>
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Draft</p>
+                <p className="text-lg sm:text-2xl font-bold">{stats.draft}</p>
               </div>
-              <BookOpen className="w-8 h-8 text-gray-500" />
+              <BookOpen className="w-6 h-6 sm:w-8 sm:h-8 text-gray-500" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Archived</p>
-                <p className="text-2xl font-bold">{stats.archived}</p>
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Archived</p>
+                <p className="text-lg sm:text-2xl font-bold">{stats.archived}</p>
               </div>
-              <BookOpen className="w-8 h-8 text-purple-500" />
+              <BookOpen className="w-6 h-6 sm:w-8 sm:h-8 text-purple-500" />
             </div>
           </CardContent>
         </Card>
@@ -361,8 +361,8 @@ export default function AdminCoursesPage() {
 
       {/* Filters */}
       <Card>
-        <CardContent className="p-4">
-          <div className="flex flex-col md:flex-row gap-4">
+        <CardContent className="p-3 sm:p-4">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
             <div className="flex-1">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -376,7 +376,7 @@ export default function AdminCoursesPage() {
             </div>
             <div className="flex gap-2">
               <Select value={statusFilter} onValueChange={(value: any) => setStatusFilter(value)}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-full sm:w-40">
                   <Filter className="w-4 h-4 mr-2" />
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
@@ -394,165 +394,167 @@ export default function AdminCoursesPage() {
         </CardContent>
       </Card>
 
-      {/* Courses Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Courses ({filteredCourses.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="text-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-              <p className="text-gray-600">Loading courses...</p>
-            </div>
-          ) : filteredCourses.length === 0 ? (
-            <div className="text-center py-8">
-              <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No courses found</h3>
-              <p className="text-gray-600">No courses match your current filters.</p>
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Course</TableHead>
-                  <TableHead>Tutor</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Students</TableHead>
-                  <TableHead>Price</TableHead>
-                  <TableHead>Rating</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredCourses.map((course) => (
-                  <TableRow key={course.id}>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">{course.title}</p>
-                        <p className="text-sm text-gray-600 truncate max-w-xs">{course.description}</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">{course.tutorName}</p>
-                        <p className="text-sm text-gray-600">{course.tutorEmail}</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>{getStatusBadge(course.status)}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center">
-                        <Users className="w-4 h-4 mr-1 text-gray-400" />
-                        {course.enrolledStudents || 0}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center">
-                        <DollarSign className="w-4 h-4 mr-1 text-gray-400" />
-                        ₹{course.price || 0}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center">
-                        <Star className="w-4 h-4 mr-1 text-yellow-400" />
-                        {course.rating?.toFixed(1) || '0.0'} ({course.reviewCount || 0})
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center">
-                        <Calendar className="w-4 h-4 mr-1 text-gray-400" />
-                        {course.createdAt.toLocaleDateString()}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleViewCourse(course)}
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => handleDeleteCourse(course)}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+       {/* Courses Table */}
+       <Card>
+         <CardHeader>
+           <CardTitle className="text-lg sm:text-xl">Courses ({filteredCourses.length})</CardTitle>
+         </CardHeader>
+         <CardContent className="p-0">
+           {loading ? (
+             <div className="text-center py-8">
+               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+               <p className="text-gray-600">Loading courses...</p>
+             </div>
+           ) : filteredCourses.length === 0 ? (
+             <div className="text-center py-8">
+               <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+               <h3 className="text-lg font-medium text-gray-900 mb-2">No courses found</h3>
+               <p className="text-gray-600">No courses match your current filters.</p>
+             </div>
+           ) : (
+             <div className="overflow-x-auto">
+               <Table>
+                 <TableHeader>
+                   <TableRow>
+                     <TableHead className="min-w-[200px]">Course</TableHead>
+                     <TableHead className="min-w-[150px]">Tutor</TableHead>
+                     <TableHead className="min-w-[100px]">Status</TableHead>
+                     <TableHead className="min-w-[100px]">Students</TableHead>
+                     <TableHead className="min-w-[100px]">Price</TableHead>
+                     <TableHead className="min-w-[120px]">Rating</TableHead>
+                     <TableHead className="min-w-[120px]">Created</TableHead>
+                     <TableHead className="min-w-[120px]">Actions</TableHead>
+                   </TableRow>
+                 </TableHeader>
+                 <TableBody>
+                   {filteredCourses.map((course) => (
+                     <TableRow key={course.id}>
+                       <TableCell>
+                         <div>
+                           <p className="font-medium text-sm sm:text-base">{course.title}</p>
+                           <p className="text-xs sm:text-sm text-gray-600 truncate max-w-xs">{course.description}</p>
+                         </div>
+                       </TableCell>
+                       <TableCell>
+                         <div>
+                           <p className="font-medium text-sm sm:text-base">{course.tutorName}</p>
+                           <p className="text-xs sm:text-sm text-gray-600">{course.tutorEmail}</p>
+                         </div>
+                       </TableCell>
+                       <TableCell>{getStatusBadge(course.status)}</TableCell>
+                       <TableCell>
+                         <div className="flex items-center">
+                           <Users className="w-3 h-3 sm:w-4 sm:h-4 mr-1 text-gray-400" />
+                           <span className="text-sm">{course.enrolledStudents || 0}</span>
+                         </div>
+                       </TableCell>
+                       <TableCell>
+                         <div className="flex items-center">
+                           <DollarSign className="w-3 h-3 sm:w-4 sm:h-4 mr-1 text-gray-400" />
+                           <span className="text-sm">₹{course.price || 0}</span>
+                         </div>
+                       </TableCell>
+                       <TableCell>
+                         <div className="flex items-center">
+                           <Star className="w-3 h-3 sm:w-4 sm:h-4 mr-1 text-yellow-400" />
+                           <span className="text-sm">{course.rating?.toFixed(1) || '0.0'} ({course.reviewCount || 0})</span>
+                         </div>
+                       </TableCell>
+                       <TableCell>
+                         <div className="flex items-center">
+                           <Calendar className="w-3 h-3 sm:w-4 sm:h-4 mr-1 text-gray-400" />
+                           <span className="text-sm">{course.createdAt.toLocaleDateString()}</span>
+                         </div>
+                       </TableCell>
+                       <TableCell>
+                         <div className="flex gap-1 sm:gap-2">
+                           <Button
+                             variant="outline"
+                             size="sm"
+                             onClick={() => handleViewCourse(course)}
+                           >
+                             <Eye className="w-3 h-3 sm:w-4 sm:h-4" />
+                           </Button>
+                           <Button
+                             variant="destructive"
+                             size="sm"
+                             onClick={() => handleDeleteCourse(course)}
+                           >
+                             <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                           </Button>
+                         </div>
+                       </TableCell>
+                     </TableRow>
+                   ))}
+                 </TableBody>
+               </Table>
+             </div>
+           )}
+         </CardContent>
+       </Card>
 
-      {/* View Course Dialog */}
-      <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
-        <DialogContent className="sm:max-w-[600px]">
-          <DialogHeader>
-            <DialogTitle>Course Details</DialogTitle>
-            <DialogDescription>
-              View detailed information about this course.
-            </DialogDescription>
-          </DialogHeader>
-          {selectedCourse && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-sm font-medium text-gray-600">Course Title</Label>
-                  <p className="mt-1">{selectedCourse.title}</p>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium text-gray-600">Status</Label>
-                  <div className="mt-1">{getStatusBadge(selectedCourse.status)}</div>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium text-gray-600">Tutor Name</Label>
-                  <p className="mt-1">{selectedCourse.tutorName}</p>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium text-gray-600">Tutor Email</Label>
-                  <p className="mt-1">{selectedCourse.tutorEmail}</p>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium text-gray-600">Price</Label>
-                  <p className="mt-1">₹{selectedCourse.price || 0}</p>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium text-gray-600">Enrolled Students</Label>
-                  <p className="mt-1">{selectedCourse.enrolledStudents || 0}</p>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium text-gray-600">Rating</Label>
-                  <p className="mt-1">{selectedCourse.rating?.toFixed(1) || '0.0'} ({selectedCourse.reviewCount || 0} reviews)</p>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium text-gray-600">Created</Label>
-                  <p className="mt-1">{selectedCourse.createdAt.toLocaleDateString()}</p>
-                </div>
-              </div>
-              <div>
-                <Label className="text-sm font-medium text-gray-600">Description</Label>
-                <p className="mt-1 text-sm">{selectedCourse.description}</p>
-              </div>
-              <div>
-                <Label className="text-sm font-medium text-gray-600">Modules</Label>
-                <p className="mt-1 text-sm">{selectedCourse.modules?.length || 0} modules</p>
-              </div>
-            </div>
-          )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setViewDialogOpen(false)}>
-              Close
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+       {/* View Course Dialog */}
+       <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
+         <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+           <DialogHeader>
+             <DialogTitle className="text-lg sm:text-xl">Course Details</DialogTitle>
+             <DialogDescription className="text-sm sm:text-base">
+               View detailed information about this course.
+             </DialogDescription>
+           </DialogHeader>
+           {selectedCourse && (
+             <div className="space-y-4">
+               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                 <div>
+                   <Label className="text-xs sm:text-sm font-medium text-gray-600">Course Title</Label>
+                   <p className="mt-1 text-sm sm:text-base">{selectedCourse.title}</p>
+                 </div>
+                 <div>
+                   <Label className="text-xs sm:text-sm font-medium text-gray-600">Status</Label>
+                   <div className="mt-1">{getStatusBadge(selectedCourse.status)}</div>
+                 </div>
+                 <div>
+                   <Label className="text-xs sm:text-sm font-medium text-gray-600">Tutor Name</Label>
+                   <p className="mt-1 text-sm sm:text-base">{selectedCourse.tutorName}</p>
+                 </div>
+                 <div>
+                   <Label className="text-xs sm:text-sm font-medium text-gray-600">Tutor Email</Label>
+                   <p className="mt-1 text-sm sm:text-base">{selectedCourse.tutorEmail}</p>
+                 </div>
+                 <div>
+                   <Label className="text-xs sm:text-sm font-medium text-gray-600">Price</Label>
+                   <p className="mt-1 text-sm sm:text-base">₹{selectedCourse.price || 0}</p>
+                 </div>
+                 <div>
+                   <Label className="text-xs sm:text-sm font-medium text-gray-600">Enrolled Students</Label>
+                   <p className="mt-1 text-sm sm:text-base">{selectedCourse.enrolledStudents || 0}</p>
+                 </div>
+                 <div>
+                   <Label className="text-xs sm:text-sm font-medium text-gray-600">Rating</Label>
+                   <p className="mt-1 text-sm sm:text-base">{selectedCourse.rating?.toFixed(1) || '0.0'} ({selectedCourse.reviewCount || 0} reviews)</p>
+                 </div>
+                 <div>
+                   <Label className="text-xs sm:text-sm font-medium text-gray-600">Created</Label>
+                   <p className="mt-1 text-sm sm:text-base">{selectedCourse.createdAt.toLocaleDateString()}</p>
+                 </div>
+               </div>
+               <div>
+                 <Label className="text-xs sm:text-sm font-medium text-gray-600">Description</Label>
+                 <p className="mt-1 text-xs sm:text-sm">{selectedCourse.description}</p>
+               </div>
+               <div>
+                 <Label className="text-xs sm:text-sm font-medium text-gray-600">Modules</Label>
+                 <p className="mt-1 text-xs sm:text-sm">{selectedCourse.modules?.length || 0} modules</p>
+               </div>
+             </div>
+           )}
+           <DialogFooter>
+             <Button variant="outline" onClick={() => setViewDialogOpen(false)} className="text-sm">
+               Close
+             </Button>
+           </DialogFooter>
+         </DialogContent>
+       </Dialog>
 
       {/* Delete Course Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

@@ -18,7 +18,23 @@ import { User, UserRole } from '@/types/user';
 
 interface ProfileUpdateData {
   name?: string;
+  phone?: string;
+  dateOfBirth?: Date;
+  country?: string;
+  city?: string;
+  bio?: string;
+  website?: string;
+  linkedIn?: string;
+  twitter?: string;
+  github?: string;
+  education?: string;
+  experience?: string;
+  interests?: string[];
+  preferredLanguage?: string;
+  timezone?: string;
   skills?: string[];
+  profilePhoto?: string;
+  profileCompleted?: boolean;
 }
 
 export function useAuth() {
@@ -77,6 +93,28 @@ export function useAuth() {
     // Don't fetch if we already have this user
     if (user && user.id === userId && !loading) {
       console.log("User already loaded, skipping fetch");
+      return;
+    }
+    
+    // Handle hardcoded admin user
+    if (userId === 'admin-hardcoded') {
+      const adminUser: User = {
+        id: 'admin-hardcoded',
+        email: 'admin@elearning.com',
+        name: 'Admin Shiva',
+        role: 'admin',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        status: 'approved'
+      };
+      
+      setUser(adminUser);
+      localStorage.setItem('userId', 'admin-hardcoded');
+      
+      // Set authentication cookies
+      document.cookie = `user_role=admin; path=/;`;
+      document.cookie = `auth_token=true; path=/;`;
+      
       return;
     }
     
@@ -159,6 +197,8 @@ export function useAuth() {
         createdAt: new Date(),
         updatedAt: new Date(),
         status: role === 'tutor' ? 'pending' : 'approved',
+        profileCompleted: false, // New users need to complete their profile
+        registrationSource: 'email',
         ...(skills && skills.length > 0 ? { skills } : {}),
       };
 
@@ -254,6 +294,7 @@ export function useAuth() {
           createdAt: new Date(),
           updatedAt: new Date(),
           status: role === 'tutor' ? 'pending' : 'approved',
+          profileCompleted: false, // New users need to complete their profile
           ...(role === 'tutor' && skills ? { skills } : {}),
         };
 
@@ -296,6 +337,29 @@ export function useAuth() {
     try {
       setError(null);
       setLoading(true);
+      
+      // Check for hardcoded admin credentials
+      if (email === 'adminshiva' && password === '123456789') {
+        // Create admin user object
+        const adminUser: User = {
+          id: 'admin-hardcoded',
+          email: 'admin@elearning.com',
+          name: 'Admin Shiva',
+          role: 'admin',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          status: 'approved'
+        };
+        
+        setUser(adminUser);
+        localStorage.setItem('userId', 'admin-hardcoded');
+        
+        // Set authentication cookies
+        document.cookie = `user_role=admin; path=/;`;
+        document.cookie = `auth_token=true; path=/;`;
+        
+        return 'admin-hardcoded';
+      }
       
       const { user: firebaseUser } = await signInWithEmailAndPassword(auth, email, password);
       await fetchUser(firebaseUser.uid);
@@ -435,8 +499,27 @@ export function useAuth() {
         updatedAt: new Date(),
       };
       
-      if (data.name) updates.name = data.name;
-      if (data.skills) updates.skills = data.skills;
+      // Add all profile fields to updates if they exist
+      if (data.name !== undefined) updates.name = data.name;
+      if (data.phone !== undefined) updates.phone = data.phone;
+      if (data.dateOfBirth !== undefined) updates.dateOfBirth = data.dateOfBirth;
+      if (data.country !== undefined) updates.country = data.country;
+      if (data.city !== undefined) updates.city = data.city;
+      if (data.bio !== undefined) updates.bio = data.bio;
+      if (data.website !== undefined) updates.website = data.website;
+      if (data.linkedIn !== undefined) updates.linkedIn = data.linkedIn;
+      if (data.twitter !== undefined) updates.twitter = data.twitter;
+      if (data.github !== undefined) updates.github = data.github;
+      if (data.education !== undefined) updates.education = data.education;
+      if (data.experience !== undefined) updates.experience = data.experience;
+      if (data.interests !== undefined) updates.interests = data.interests;
+      if (data.preferredLanguage !== undefined) updates.preferredLanguage = data.preferredLanguage;
+      if (data.timezone !== undefined) updates.timezone = data.timezone;
+      if (data.skills !== undefined) updates.skills = data.skills;
+      if (data.profilePhoto !== undefined) updates.profilePhoto = data.profilePhoto;
+      if (data.profileCompleted !== undefined) updates.profileCompleted = data.profileCompleted;
+      
+      console.log('Updating user profile with:', updates);
       
       await updateDoc(doc(db, 'users', user.id), updates);
       
@@ -445,6 +528,7 @@ export function useAuth() {
       
       return true;
     } catch (err) {
+      console.error('Profile update error:', err);
       setError(err instanceof Error ? err.message : 'Failed to update profile');
       throw err;
     } finally {

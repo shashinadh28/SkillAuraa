@@ -137,15 +137,17 @@ export function RegisterForm() {
       const result = await signUpWithGoogle(role, processedSkills);
       
       if (result.isNewUser) {
+        toast.success("Registration Successful", {
+          description: "Welcome! Please complete your profile to get the best experience.",
+        });
+        // Redirect new users to their dashboard - middleware will handle profile completion
         if (role === 'tutor') {
-          toast.success("Registration Successful", {
-            description: "Your tutor account is pending approval. You will receive an email once your account is approved.",
-          });
-          router.push('/');
+          router.push('/dashboard/tutor');
         } else {
           router.push('/dashboard/student');
         }
       } else {
+        // Existing users go to their respective dashboards
         if (result.role === 'tutor') {
           router.push('/dashboard/tutor');
         } else {
@@ -199,8 +201,13 @@ export function RegisterForm() {
         selectedRole === 'tutor' ? processedSkills : undefined
       );
       
-      toast.success('Registration successful!');
-      router.push(selectedRole === 'student' ? '/dashboard/student' : '/dashboard/tutor');
+      toast.success('Registration successful! Welcome to our platform.');
+      // Redirect to dashboard - middleware will handle profile completion
+      if (selectedRole === 'tutor') {
+        router.push('/dashboard/tutor');
+      } else {
+        router.push('/dashboard/student');
+      }
     } catch (error) {
       toast.error('Registration failed. Please try again.');
       console.error(error);

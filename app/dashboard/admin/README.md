@@ -1,6 +1,6 @@
-# Moonglade Learning Platform Admin Dashboard
+# SkillAura Learning Platform Admin Dashboard
 
-This directory contains the administrative features of the Moonglade Learning Platform. These features are accessible only to users with admin privileges.
+This directory contains the administrative features of the SkillAura Learning Platform. These features are accessible only to users with admin privileges.
 
 ## Features Overview
 
@@ -146,4 +146,4 @@ Each feature is implemented as a separate page within the admin dashboard, makin
 
 ## Usage
 
-These admin features are accessible through the sidebar navigation when logged in as an administrator. The sidebar can now be collapsed to provide more screen space while maintaining quick access to all features. Settings changes take effect immediately across the platform for all users. 
+These admin features are accessible through the sidebar navigation when logged in as an administrator. The sidebar can now be collapsed to provide more screen space while maintaining quick access to all features. Settings changes take effect immediately across the platform for all users.

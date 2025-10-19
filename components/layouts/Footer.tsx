@@ -75,7 +75,7 @@ const Footer = () => {
               </div>
               <div>
                 <span className="text-2xl font-black bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-                  MoonGlade
+                  SkillAura
                 </span>
                 <div className="text-xs text-gray-400 font-medium -mt-1">
                   Learn • Grow • Succeed
@@ -90,10 +90,10 @@ const Footer = () => {
             {/* Social Links */}
             <div className="flex space-x-4">
               {[
-                { icon: Facebook, href: "https://www.facebook.com/people/Moonglade-TECH/61574159473571/", label: "Facebook" },
-                { icon: Twitter, href: "https://x.com/MoongladeT30693", label: "Twitter" },
-                { icon: Instagram, href: "https://www.instagram.com/moongladetech/", label: "Instagram" },
-                { icon: Linkedin, href: "https://www.linkedin.com/company/moonglade-tech/", label: "LinkedIn" },
+                { icon: Facebook, href: "https://www.facebook.com/skillaura", label: "Facebook" },
+      { icon: Twitter, href: "https://x.com/skillaura", label: "Twitter" },
+      { icon: Instagram, href: "https://www.instagram.com/skillaura/", label: "Instagram" },
+      { icon: Linkedin, href: "https://www.linkedin.com/company/skillaura/", label: "LinkedIn" },
                 { icon: Youtube, href: "https://www.youtube.com/channel/UCvbreV8zy5Zc2Ye6NaSUjsw", label: "YouTube" }
               ].map((social) => (
                 <motion.a
@@ -109,18 +109,6 @@ const Footer = () => {
                 </motion.a>
               ))}
             </div>
-
-            {/* Stats */}
-            <div className="grid grid-cols-2 gap-4 pt-4">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-blue-400">50M+</div>
-                <div className="text-xs text-gray-400">Happy Students</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-purple-400">200K+</div>
-                <div className="text-xs text-gray-400">Expert Courses</div>
-              </div>
-            </div>
           </div>
 
           {/* Categories */}
@@ -128,22 +116,21 @@ const Footer = () => {
             <h4 className="text-lg font-bold mb-6 text-white">Top Categories</h4>
             <ul className="space-y-3">
               {[
-                { name: "Web Development", count: "2.5M+" },
-                { name: "Data Science", count: "1.8M+" },
-                { name: "Mobile Development", count: "1.2M+" },
-                { name: "UI/UX Design", count: "950K+" },
-                { name: "Digital Marketing", count: "850K+" },
-                { name: "Business Strategy", count: "700K+" }
+                { name: "Web Development" },
+                { name: "Data Science" },
+                { name: "Mobile Development" },
+                { name: "UI/UX Design" },
+                { name: "Digital Marketing" },
+                { name: "Business Strategy" }
               ].map((category) => (
                 <li key={category.name}>
                   <Link 
                     href={`/courses?category=${category.name.toLowerCase().replace(/\s+/g, "-")}`}
-                    className="flex items-center justify-between text-gray-400 hover:text-blue-400 transition-colors group"
+                    className="text-gray-400 hover:text-blue-400 transition-colors group"
                   >
                     <span className="group-hover:translate-x-1 transition-transform duration-200">
                       {category.name}
                     </span>
-                    <span className="text-xs text-gray-500">{category.count}</span>
                   </Link>
                 </li>
               ))}
@@ -208,8 +195,8 @@ const Footer = () => {
                 </div>
                 <div>
                   <div className="text-sm font-medium text-white">Email</div>
-                  <a href="mailto:moongladetech.info@gmail.com" className="text-sm hover:text-blue-400 transition-colors">
-                    moongladetech.info@gmail.com
+                  <a href="mailto:support@skillaura.com" className="text-sm hover:text-blue-400 transition-colors">
+                  support@skillaura.com
                   </a>
                 </div>
               </li>
@@ -249,7 +236,7 @@ const Footer = () => {
         <div className="border-t border-gray-800 pt-8">
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="flex items-center space-x-2 text-gray-400 text-sm mb-4 md:mb-0">
-              <span>© 2024 MoonGlade, Inc. Made with</span>
+              <span>© 2024 SkillAura, Inc. Made with</span>
               <Heart className="w-4 h-4 text-red-500 fill-current" />
               <span>in India</span>
             </div>

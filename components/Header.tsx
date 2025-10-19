@@ -67,12 +67,8 @@ export function Header() {
       icon: <Code2 className="w-5 h-5" />,
       description: "Build the future with code",
       subcategories: [
-        { name: "Web Development", count: "2.5M+" },
-        { name: "Mobile Development", count: "1.2M+" },
-        { name: "Game Development", count: "800K+" },
-        { name: "Database Design", count: "600K+" },
-        { name: "DevOps", count: "500K+" },
-        { name: "Cloud Computing", count: "900K+" }
+        { name: "Web Development" },
+        { name: "Mobile Development" }
       ]
     },
     {
@@ -80,12 +76,8 @@ export function Header() {
       icon: <Building className="w-5 h-5" />,
       description: "Master business fundamentals",
       subcategories: [
-        { name: "Entrepreneurship", count: "900K+" },
-        { name: "Marketing", count: "1.5M+" },
-        { name: "Finance", count: "800K+" },
-        { name: "Business Strategy", count: "700K+" },
-        { name: "Project Management", count: "600K+" },
-        { name: "Sales", count: "500K+" }
+        { name: "Entrepreneurship" },
+        { name: "Marketing" }
       ]
     },
     {
@@ -93,12 +85,8 @@ export function Header() {
       icon: <Palette className="w-5 h-5" />,
       description: "Create beautiful experiences",
       subcategories: [
-        { name: "Web Design", count: "1.1M+" },
-        { name: "Graphic Design", count: "950K+" },
-        { name: "UI/UX Design", count: "1.3M+" },
-        { name: "3D & Animation", count: "450K+" },
-        { name: "Logo Design", count: "300K+" },
-        { name: "Interior Design", count: "200K+" }
+        { name: "Web Design" },
+        { name: "UI/UX Design" }
       ]
     },
     {
@@ -106,12 +94,8 @@ export function Header() {
       icon: <TrendingUp className="w-5 h-5" />,
       description: "Grow your audience",
       subcategories: [
-        { name: "Digital Marketing", count: "1.8M+" },
-        { name: "Social Media", count: "1.2M+" },
-        { name: "SEO", count: "800K+" },
-        { name: "Content Marketing", count: "600K+" },
-        { name: "Email Marketing", count: "400K+" },
-        { name: "Affiliate Marketing", count: "350K+" }
+        { name: "Digital Marketing" },
+        { name: "Social Media" }
       ]
     }
   ];
@@ -137,7 +121,7 @@ export function Header() {
           </div>
         </div>
 
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto px-6 lg:px-8">
           <div className="flex h-20 items-center justify-between">
             
             {/* Logo */}
@@ -154,7 +138,7 @@ export function Header() {
                 </div>
                 <div className="hidden sm:block">
                   <span className="text-2xl font-black text-primary transition-all duration-500">
-                    MoonGlade
+                    SkillAura
                   </span>
                   <div className="text-xs text-muted-foreground font-medium -mt-1">
                     Learn • Grow • Succeed
@@ -171,23 +155,20 @@ export function Header() {
                 <NavigationMenuList>
                   <NavigationMenuItem>
                     <NavigationMenuTrigger className="nav-link-modern text-base font-semibold h-12 px-4 bg-transparent hover:bg-muted/50 data-[state=open]:bg-muted/50">
-                      <span className="flex items-center">
-                        Categories
-                        <ChevronDown className="w-4 h-4 ml-1 transition-transform duration-200" />
-                      </span>
+                      Categories
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
-                      <div className="w-[900px] p-6 bg-card rounded-2xl shadow-2xl border border-border/40">
-                        <div className="grid grid-cols-2 gap-8">
+                      <div className="w-[600px] p-4 bg-card rounded-2xl shadow-2xl border border-border/40">
+                        <div className="grid grid-cols-2 gap-6">
                           {categories.map((category, idx) => (
-                            <div key={category.title} className={`space-y-4 animate-fade-in-up stagger-${idx + 1}`}>
-                              <div className="flex items-center space-x-3 pb-3 border-b border-border/30">
-                                <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                            <div key={category.title} className={`space-y-3 animate-fade-in-up stagger-${idx + 1}`}>
+                              <div className="flex items-center space-x-3 pb-2 border-b border-border/30">
+                                <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
                                   {category.icon}
                                 </div>
                                 <div>
-                                  <h4 className="font-bold text-lg text-foreground">{category.title}</h4>
-                                  <p className="text-sm text-muted-foreground">{category.description}</p>
+                                  <h4 className="font-bold text-base text-foreground">{category.title}</h4>
+                                  <p className="text-xs text-muted-foreground">{category.description}</p>
                                 </div>
                               </div>
                               <div className="grid grid-cols-1 gap-1">
@@ -195,12 +176,9 @@ export function Header() {
                                   <NavigationMenuLink asChild key={sub.name}>
                                     <Link
                                       href={`/courses?category=${sub.name.toLowerCase().replace(/\s+/g, "-")}`}
-                                      className={`group flex items-center justify-between p-3 text-sm rounded-lg transition-all duration-200 hover:bg-primary/5 hover:text-primary animate-fade-in-up stagger-${subIdx + 1}`}
+                                      className={`group flex items-center p-2 text-sm rounded-lg transition-all duration-200 hover:bg-primary/5 hover:text-primary animate-fade-in-up stagger-${subIdx + 1}`}
                                     >
                                       <span className="font-medium">{sub.name}</span>
-                                      <Badge variant="secondary" className="text-xs bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary">
-                                        {sub.count}
-                                      </Badge>
                                     </Link>
                                   </NavigationMenuLink>
                                 ))}
@@ -208,7 +186,7 @@ export function Header() {
                             </div>
                           ))}
                         </div>
-                        <div className="mt-8 pt-6 border-t border-border/30">
+                        <div className="mt-6 pt-4 border-t border-border/30">
                           <div className="flex items-center justify-between">
                             <div className="text-sm text-muted-foreground">
                               Explore <span className="font-bold text-primary">210,000+</span> online courses
@@ -231,7 +209,7 @@ export function Header() {
                   All Courses
                 </Link>
                 <Link href="/become-instructor" className="nav-link-modern px-4 py-3 rounded-lg">
-                  Teach on MoonGlade
+                  Teach on SkillAura
                 </Link>
               </div>
             </div>
@@ -385,7 +363,7 @@ export function Header() {
         {/* Mobile Menu */}
         {isMenuOpen && (
           <div className="lg:hidden border-t border-border/50 bg-background/98 backdrop-blur-xl">
-            <div className="container mx-auto px-4 py-6 space-y-6">
+            <div className="container mx-auto px-6 py-6 space-y-6">
               
               {/* Mobile Search */}
               <div className="relative">

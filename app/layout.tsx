@@ -1,4 +1,4 @@
-import { Inter } from 'next/font/google';
+import { Inter, Poppins } from 'next/font/google';
 import './globals.css';
 import type { Metadata } from 'next';
 import { AuthProvider } from '@/components/providers/auth-provider';
@@ -8,9 +8,14 @@ import ClientLayoutWrapper from '@/components/client-layout-wrapper';
 import { ThemeProvider } from '@/components/theme-provider';
 
 const inter = Inter({ subsets: ['latin'] });
+const poppins = Poppins({ 
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800', '900'],
+  variable: '--font-poppins'
+});
 
 export const metadata: Metadata = {
-  title: 'Moonglade - Transform Your Future with Online Learning',
+  title: 'SkillAura - Transform Your Future with Online Learning',
   description: 'Access world-class education from leading instructors. Learn at your own pace and achieve your goals.',
   other: {
     'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
@@ -21,7 +26,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
+      <body className={`${inter.className} ${poppins.variable}`}>
         <ThemeProvider>
           <AuthProvider>
             {/* Client side logic handled separately */}

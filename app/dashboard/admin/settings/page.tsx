@@ -101,17 +101,17 @@ interface PlatformSettings {
 // Initial settings with default values
 const defaultSettings: PlatformSettings = {
   general: {
-    platformName: 'Moonglade Learning Platform',
+    platformName: 'SkillAura Learning Platform',
     tagline: 'Learn from the best tutors',
-    contactEmail: 'contact@moonglade.com',
-    supportEmail: 'support@moonglade.com',
+    contactEmail: 'contact@skillaura.com',
+    supportEmail: 'support@skillaura.com',
     maintenanceMode: false,
     maintenanceMessage: 'We are currently performing maintenance. Please check back later.',
   },
   branding: {
     primaryColor: '#4f46e5',
     secondaryColor: '#10b981',
-    logoUrl: '/images/moonglade-logo-main.png',
+    logoUrl: '/images/skillaura-logo.svg',
     faviconUrl: '/favicon.ico',
     loginBackgroundUrl: '/images/login-bg.jpg',
   },
@@ -226,46 +226,46 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="container mx-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold">Platform Settings</h1>
-          <p className="text-muted-foreground">
-            Configure platform settings and preferences
+          <h1 className="text-2xl sm:text-3xl font-bold">Platform Settings</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">
+            Configure your platform settings and preferences
           </p>
         </div>
         <Button 
           onClick={saveSettings} 
           disabled={saving}
-          className="w-full sm:w-auto flex items-center justify-center gap-2"
+          className="flex items-center gap-2 w-full sm:w-auto"
         >
           <Save className="h-4 w-4" />
-          {saving ? 'Saving...' : 'Save Settings'}
+          {saving ? 'Saving...' : 'Save Changes'}
         </Button>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <div className="overflow-x-auto pb-2">
-          <TabsList className="grid min-w-[600px] w-full grid-cols-5">
-            <TabsTrigger value="general" className="flex items-center gap-2">
-              <Globe className="h-4 w-4" />
-              <span className="hidden xs:inline">General</span>
+          <TabsList className="grid min-w-[600px] w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 h-auto">
+            <TabsTrigger value="general" className="flex items-center gap-1 sm:gap-2 p-2 sm:p-3">
+              <Globe className="h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="text-xs sm:text-sm">General</span>
             </TabsTrigger>
-            <TabsTrigger value="branding" className="flex items-center gap-2">
-              <Palette className="h-4 w-4" />
-              <span className="hidden xs:inline">Branding</span>
+            <TabsTrigger value="branding" className="flex items-center gap-1 sm:gap-2 p-2 sm:p-3">
+              <Palette className="h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="text-xs sm:text-sm">Branding</span>
             </TabsTrigger>
-            <TabsTrigger value="notifications" className="flex items-center gap-2">
-              <Bell className="h-4 w-4" />
-              <span className="hidden xs:inline">Notifications</span>
+            <TabsTrigger value="notifications" className="flex items-center gap-1 sm:gap-2 p-2 sm:p-3">
+              <Bell className="h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="text-xs sm:text-sm">Notifications</span>
             </TabsTrigger>
-            <TabsTrigger value="security" className="flex items-center gap-2">
-              <Shield className="h-4 w-4" />
-              <span className="hidden xs:inline">Security</span>
+            <TabsTrigger value="security" className="flex items-center gap-1 sm:gap-2 p-2 sm:p-3">
+              <Shield className="h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="text-xs sm:text-sm">Security</span>
             </TabsTrigger>
-            <TabsTrigger value="integrations" className="flex items-center gap-2">
-              <FileCode className="h-4 w-4" />
-              <span className="hidden xs:inline">Integrations</span>
+            <TabsTrigger value="integrations" className="flex items-center gap-1 sm:gap-2 p-2 sm:p-3">
+              <FileCode className="h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="text-xs sm:text-sm">Integrations</span>
             </TabsTrigger>
           </TabsList>
         </div>
@@ -273,51 +273,55 @@ export default function AdminSettingsPage() {
         {/* General Settings */}
         <TabsContent value="general" className="space-y-4">
           <Card>
-            <CardHeader className="sm:flex-row sm:items-center sm:justify-between">
+            <CardHeader className="p-4 sm:p-6">
               <div>
-                <CardTitle>General Settings</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-lg sm:text-xl">General Settings</CardTitle>
+                <CardDescription className="text-sm sm:text-base">
                   Basic platform configuration
                 </CardDescription>
               </div>
             </CardHeader>
-            <CardContent className="space-y-6 px-4 sm:px-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <CardContent className="space-y-4 sm:space-y-6 p-4 sm:p-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                 <div className="space-y-2">
-                  <Label htmlFor="platformName">Platform Name</Label>
+                  <Label htmlFor="platformName" className="text-sm sm:text-base">Platform Name</Label>
                   <Input 
                     id="platformName" 
                     value={settings.general.platformName}
                     onChange={(e) => updateSetting('general', 'platformName', e.target.value)}
+                    className="text-sm sm:text-base"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="tagline">Tagline</Label>
+                  <Label htmlFor="tagline" className="text-sm sm:text-base">Tagline</Label>
                   <Input 
                     id="tagline" 
                     value={settings.general.tagline}
                     onChange={(e) => updateSetting('general', 'tagline', e.target.value)}
+                    className="text-sm sm:text-base"
                   />
                 </div>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                 <div className="space-y-2">
-                  <Label htmlFor="contactEmail">Contact Email</Label>
+                  <Label htmlFor="contactEmail" className="text-sm sm:text-base">Contact Email</Label>
                   <Input 
                     id="contactEmail" 
                     type="email"
                     value={settings.general.contactEmail}
                     onChange={(e) => updateSetting('general', 'contactEmail', e.target.value)}
+                    className="text-sm sm:text-base"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="supportEmail">Support Email</Label>
+                  <Label htmlFor="supportEmail" className="text-sm sm:text-base">Support Email</Label>
                   <Input 
                     id="supportEmail" 
                     type="email"
                     value={settings.general.supportEmail}
                     onChange={(e) => updateSetting('general', 'supportEmail', e.target.value)}
+                    className="text-sm sm:text-base"
                   />
                 </div>
               </div>
@@ -325,10 +329,10 @@ export default function AdminSettingsPage() {
               <Separator />
               
               <div className="space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                   <div className="space-y-0.5">
-                    <Label>Maintenance Mode</Label>
-                    <p className="text-sm text-muted-foreground">
+                    <Label className="text-sm sm:text-base">Maintenance Mode</Label>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
                       When enabled, the site will show a maintenance message to all users except admins
                     </p>
                   </div>
@@ -339,12 +343,13 @@ export default function AdminSettingsPage() {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="maintenanceMessage">Maintenance Message</Label>
+                  <Label htmlFor="maintenanceMessage" className="text-sm sm:text-base">Maintenance Message</Label>
                   <Textarea 
                     id="maintenanceMessage" 
                     value={settings.general.maintenanceMessage}
                     onChange={(e) => updateSetting('general', 'maintenanceMessage', e.target.value)}
                     rows={3}
+                    className="text-sm sm:text-base"
                   />
                 </div>
               </div>
@@ -355,16 +360,16 @@ export default function AdminSettingsPage() {
         {/* Branding Settings */}
         <TabsContent value="branding" className="space-y-4">
           <Card>
-            <CardHeader>
-              <CardTitle>Branding</CardTitle>
-              <CardDescription>
+            <CardHeader className="p-4 sm:p-6">
+              <CardTitle className="text-lg sm:text-xl">Branding</CardTitle>
+              <CardDescription className="text-sm sm:text-base">
                 Customize the appearance of your platform
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6 px-4 sm:px-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <CardContent className="space-y-4 sm:space-y-6 p-4 sm:p-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                 <div className="space-y-2">
-                  <Label htmlFor="primaryColor">Primary Color</Label>
+                  <Label htmlFor="primaryColor" className="text-sm sm:text-base">Primary Color</Label>
                   <div className="flex gap-2">
                     <Input 
                       id="primaryColor" 
@@ -376,11 +381,12 @@ export default function AdminSettingsPage() {
                     <Input 
                       value={settings.branding.primaryColor}
                       onChange={(e) => updateSetting('branding', 'primaryColor', e.target.value)}
+                      className="text-sm sm:text-base"
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="secondaryColor">Secondary Color</Label>
+                  <Label htmlFor="secondaryColor" className="text-sm sm:text-base">Secondary Color</Label>
                   <div className="flex gap-2">
                     <Input 
                       id="secondaryColor" 
@@ -392,44 +398,48 @@ export default function AdminSettingsPage() {
                     <Input 
                       value={settings.branding.secondaryColor}
                       onChange={(e) => updateSetting('branding', 'secondaryColor', e.target.value)}
+                      className="text-sm sm:text-base"
                     />
                   </div>
                 </div>
               </div>
               
-              <div className="space-y-6">
+              <div className="space-y-4 sm:space-y-6">
                 <div className="space-y-2">
-                  <Label htmlFor="logoUrl">Logo URL</Label>
+                  <Label htmlFor="logoUrl" className="text-sm sm:text-base">Logo URL</Label>
                   <Input 
                     id="logoUrl" 
                     value={settings.branding.logoUrl}
                     onChange={(e) => updateSetting('branding', 'logoUrl', e.target.value)}
+                    className="text-sm sm:text-base"
                   />
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground">
                     Recommended size: 200x50px
                   </p>
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="faviconUrl">Favicon URL</Label>
+                  <Label htmlFor="faviconUrl" className="text-sm sm:text-base">Favicon URL</Label>
                   <Input 
                     id="faviconUrl" 
                     value={settings.branding.faviconUrl}
                     onChange={(e) => updateSetting('branding', 'faviconUrl', e.target.value)}
+                    className="text-sm sm:text-base"
                   />
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground">
                     Recommended size: 32x32px
                   </p>
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="loginBackgroundUrl">Login Background URL</Label>
+                  <Label htmlFor="loginBackgroundUrl" className="text-sm sm:text-base">Login Background URL</Label>
                   <Input 
                     id="loginBackgroundUrl" 
                     value={settings.branding.loginBackgroundUrl}
                     onChange={(e) => updateSetting('branding', 'loginBackgroundUrl', e.target.value)}
+                    className="text-sm sm:text-base"
                   />
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground">
                     Recommended size: 1920x1080px
                   </p>
                 </div>
@@ -441,18 +451,18 @@ export default function AdminSettingsPage() {
         {/* Notifications Settings */}
         <TabsContent value="notifications" className="space-y-4">
           <Card>
-            <CardHeader>
-              <CardTitle>Notifications</CardTitle>
-              <CardDescription>
+            <CardHeader className="p-4 sm:p-6">
+              <CardTitle className="text-lg sm:text-xl">Notifications</CardTitle>
+              <CardDescription className="text-sm sm:text-base">
                 Configure email notifications and alerts
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6 px-4 sm:px-6">
-              <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+            <CardContent className="space-y-4 sm:space-y-6 p-4 sm:p-6">
+              <div className="space-y-4 sm:space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                   <div>
-                    <Label className="text-base">Email Notifications</Label>
-                    <p className="text-sm text-muted-foreground">
+                    <Label className="text-sm sm:text-base">Email Notifications</Label>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
                       Enable or disable all email notifications
                     </p>
                   </div>
@@ -465,11 +475,11 @@ export default function AdminSettingsPage() {
                 <Separator />
                 
                 <div className="space-y-4">
-                  <h3 className="text-sm font-medium">Admin Notifications</h3>
+                  <h3 className="text-sm sm:text-base font-medium">Admin Notifications</h3>
                   
-                  <div className="grid gap-4">
+                  <div className="grid gap-3 sm:gap-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <Label htmlFor="tutorApplications" className="flex items-center gap-2">
+                      <Label htmlFor="tutorApplications" className="flex items-center gap-2 text-sm sm:text-base">
                         <span>Tutor Applications</span>
                       </Label>
                       <Switch 
@@ -481,7 +491,7 @@ export default function AdminSettingsPage() {
                     </div>
                     
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <Label htmlFor="newStudentRegistration" className="flex items-center gap-2">
+                      <Label htmlFor="newStudentRegistration" className="flex items-center gap-2 text-sm sm:text-base">
                         <span>New Student Registration</span>
                       </Label>
                       <Switch 
@@ -493,7 +503,7 @@ export default function AdminSettingsPage() {
                     </div>
                     
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <Label htmlFor="coursePublished" className="flex items-center gap-2">
+                      <Label htmlFor="coursePublished" className="flex items-center gap-2 text-sm sm:text-base">
                         <span>Course Published</span>
                       </Label>
                       <Switch 
@@ -505,7 +515,7 @@ export default function AdminSettingsPage() {
                     </div>
                     
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <Label htmlFor="newPurchase" className="flex items-center gap-2">
+                      <Label htmlFor="newPurchase" className="flex items-center gap-2 text-sm sm:text-base">
                         <span>New Purchase</span>
                       </Label>
                       <Switch 
@@ -517,7 +527,7 @@ export default function AdminSettingsPage() {
                     </div>
                     
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <Label htmlFor="systemAlerts" className="flex items-center gap-2">
+                      <Label htmlFor="systemAlerts" className="flex items-center gap-2 text-sm sm:text-base">
                         <span>System Alerts</span>
                       </Label>
                       <Switch 
@@ -537,19 +547,19 @@ export default function AdminSettingsPage() {
         {/* Security Settings */}
         <TabsContent value="security" className="space-y-4">
           <Card>
-            <CardHeader>
-              <CardTitle>Security Settings</CardTitle>
-              <CardDescription>
+            <CardHeader className="p-4 sm:p-6">
+              <CardTitle className="text-lg sm:text-xl">Security Settings</CardTitle>
+              <CardDescription className="text-sm sm:text-base">
                 Configure security settings and user access
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6 px-4 sm:px-6">
-              <div className="space-y-6">
-                <h3 className="text-sm font-medium">Password Requirements</h3>
+            <CardContent className="space-y-4 sm:space-y-6 p-4 sm:p-6">
+              <div className="space-y-4 sm:space-y-6">
+                <h3 className="text-sm sm:text-base font-medium">Password Requirements</h3>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="passwordMinLength">Minimum Password Length</Label>
+                    <Label htmlFor="passwordMinLength" className="text-sm sm:text-base">Minimum Password Length</Label>
                     <Input 
                       id="passwordMinLength" 
                       type="number"
@@ -557,12 +567,13 @@ export default function AdminSettingsPage() {
                       max={16}
                       value={settings.security.passwordMinLength}
                       onChange={(e) => updateSetting('security', 'passwordMinLength', parseInt(e.target.value))}
+                      className="text-sm sm:text-base"
                     />
                   </div>
                   
-                  <div className="space-y-4 pt-0 md:pt-2">
+                  <div className="space-y-3 sm:space-y-4 pt-0 lg:pt-2">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <Label htmlFor="requireSpecialChars">Require Special Characters</Label>
+                      <Label htmlFor="requireSpecialChars" className="text-sm sm:text-base">Require Special Characters</Label>
                       <Switch 
                         id="requireSpecialChars" 
                         checked={settings.security.requireSpecialChars}
@@ -571,7 +582,7 @@ export default function AdminSettingsPage() {
                     </div>
                     
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <Label htmlFor="requireNumbers">Require Numbers</Label>
+                      <Label htmlFor="requireNumbers" className="text-sm sm:text-base">Require Numbers</Label>
                       <Switch 
                         id="requireNumbers" 
                         checked={settings.security.requireNumbers}
@@ -583,13 +594,13 @@ export default function AdminSettingsPage() {
                 
                 <Separator />
                 
-                <div className="space-y-6">
-                  <h3 className="text-sm font-medium">Authentication</h3>
+                <div className="space-y-4 sm:space-y-6">
+                  <h3 className="text-sm sm:text-base font-medium">Authentication</h3>
                   
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                     <div>
-                      <Label htmlFor="twoFactorAuth">Two-Factor Authentication</Label>
-                      <p className="text-sm text-muted-foreground">
+                      <Label htmlFor="twoFactorAuth" className="text-sm sm:text-base">Two-Factor Authentication</Label>
+                      <p className="text-xs sm:text-sm text-muted-foreground">
                         Require 2FA for all admin accounts
                       </p>
                     </div>
@@ -600,9 +611,9 @@ export default function AdminSettingsPage() {
                     />
                   </div>
                   
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                     <div className="space-y-2">
-                      <Label htmlFor="sessionTimeout">Session Timeout (minutes)</Label>
+                      <Label htmlFor="sessionTimeout" className="text-sm sm:text-base">Session Timeout (minutes)</Label>
                       <Input 
                         id="sessionTimeout" 
                         type="number"
@@ -610,11 +621,12 @@ export default function AdminSettingsPage() {
                         max={1440}
                         value={settings.security.sessionTimeout}
                         onChange={(e) => updateSetting('security', 'sessionTimeout', parseInt(e.target.value))}
+                        className="text-sm sm:text-base"
                       />
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="maxLoginAttempts">Max Login Attempts</Label>
+                      <Label htmlFor="maxLoginAttempts" className="text-sm sm:text-base">Max Login Attempts</Label>
                       <Input 
                         id="maxLoginAttempts" 
                         type="number"
@@ -622,6 +634,7 @@ export default function AdminSettingsPage() {
                         max={10}
                         value={settings.security.maxLoginAttempts}
                         onChange={(e) => updateSetting('security', 'maxLoginAttempts', parseInt(e.target.value))}
+                        className="text-sm sm:text-base"
                       />
                     </div>
                   </div>
@@ -634,23 +647,24 @@ export default function AdminSettingsPage() {
         {/* Integration Settings */}
         <TabsContent value="integrations" className="space-y-4">
           <Card>
-            <CardHeader>
-              <CardTitle>Integrations</CardTitle>
-              <CardDescription>
+            <CardHeader className="p-4 sm:p-6">
+              <CardTitle className="text-lg sm:text-xl">Integrations</CardTitle>
+              <CardDescription className="text-sm sm:text-base">
                 Connect with third-party services
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6 px-4 sm:px-6">
-              <div className="space-y-8">
+            <CardContent className="space-y-4 sm:space-y-6 p-4 sm:p-6">
+              <div className="space-y-6 sm:space-y-8">
                 <div className="space-y-2">
-                  <h3 className="text-base font-medium">Google Analytics</h3>
+                  <h3 className="text-sm sm:text-base font-medium">Google Analytics</h3>
                   <div className="space-y-2">
-                    <Label htmlFor="googleAnalyticsId">Tracking ID</Label>
+                    <Label htmlFor="googleAnalyticsId" className="text-sm sm:text-base">Tracking ID</Label>
                     <Input 
                       id="googleAnalyticsId" 
                       placeholder="UA-XXXXX-X or G-XXXXXXXX"
                       value={settings.integrations.googleAnalyticsId}
                       onChange={(e) => updateSetting('integrations', 'googleAnalyticsId', e.target.value)}
+                      className="text-sm sm:text-base"
                     />
                   </div>
                 </div>
@@ -658,27 +672,29 @@ export default function AdminSettingsPage() {
                 <Separator />
                 
                 <div className="space-y-4">
-                  <h3 className="text-base font-medium">Stripe Payment Gateway</h3>
+                  <h3 className="text-sm sm:text-base font-medium">Stripe Payment Gateway</h3>
                   <div className="grid grid-cols-1 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="stripePublishableKey">Publishable Key</Label>
+                      <Label htmlFor="stripePublishableKey" className="text-sm sm:text-base">Publishable Key</Label>
                       <Input 
                         id="stripePublishableKey" 
                         placeholder="pk_test_..."
                         value={settings.integrations.stripePublishableKey}
                         onChange={(e) => updateSetting('integrations', 'stripePublishableKey', e.target.value)}
+                        className="text-sm sm:text-base"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="stripeSecretKey">Secret Key</Label>
+                      <Label htmlFor="stripeSecretKey" className="text-sm sm:text-base">Secret Key</Label>
                       <Input 
                         id="stripeSecretKey" 
                         type="password"
                         placeholder="sk_test_..."
                         value={settings.integrations.stripeSecretKey}
                         onChange={(e) => updateSetting('integrations', 'stripeSecretKey', e.target.value)}
+                        className="text-sm sm:text-base"
                       />
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-xs sm:text-sm text-muted-foreground">
                         Note: Secret keys should be kept secure and not exposed in client-side code.
                       </p>
                     </div>
@@ -688,14 +704,15 @@ export default function AdminSettingsPage() {
                 <Separator />
                 
                 <div className="space-y-2">
-                  <h3 className="text-base font-medium">Google API</h3>
+                  <h3 className="text-sm sm:text-base font-medium">Google API</h3>
                   <div className="space-y-2">
-                    <Label htmlFor="googleApiKey">API Key</Label>
+                    <Label htmlFor="googleApiKey" className="text-sm sm:text-base">API Key</Label>
                     <Input 
                       id="googleApiKey" 
                       placeholder="AIzaSyC..."
                       value={settings.integrations.googleApiKey}
                       onChange={(e) => updateSetting('integrations', 'googleApiKey', e.target.value)}
+                      className="text-sm sm:text-base"
                     />
                   </div>
                 </div>
@@ -703,25 +720,27 @@ export default function AdminSettingsPage() {
                 <Separator />
                 
                 <div className="space-y-4">
-                  <h3 className="text-base font-medium">reCAPTCHA</h3>
+                  <h3 className="text-sm sm:text-base font-medium">reCAPTCHA</h3>
                   <div className="grid grid-cols-1 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="recaptchaSiteKey">Site Key</Label>
+                      <Label htmlFor="recaptchaSiteKey" className="text-sm sm:text-base">Site Key</Label>
                       <Input 
                         id="recaptchaSiteKey" 
                         placeholder="6Lc..."
                         value={settings.integrations.recaptchaSiteKey}
                         onChange={(e) => updateSetting('integrations', 'recaptchaSiteKey', e.target.value)}
+                        className="text-sm sm:text-base"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="recaptchaSecretKey">Secret Key</Label>
+                      <Label htmlFor="recaptchaSecretKey" className="text-sm sm:text-base">Secret Key</Label>
                       <Input 
                         id="recaptchaSecretKey" 
                         type="password"
                         placeholder="6Lc..."
                         value={settings.integrations.recaptchaSecretKey}
                         onChange={(e) => updateSetting('integrations', 'recaptchaSecretKey', e.target.value)}
+                        className="text-sm sm:text-base"
                       />
                     </div>
                   </div>
@@ -733,4 +752,4 @@ export default function AdminSettingsPage() {
       </Tabs>
     </div>
   );
-} 
+}

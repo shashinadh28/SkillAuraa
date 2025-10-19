@@ -46,6 +46,13 @@ service firebase.storage {
         (request.auth.uid == userId || isTutor() || isAdmin());
     }
     
+    // Allow users to upload profile images (backward compatibility)
+    match /{=**}/profile images/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAuthenticated() && 
+        (request.auth.uid == userId || isTutor() || isAdmin());
+    }
+    
     // Default deny all other operations
     match /{allPaths=**} {
       allow read, write: if false;
